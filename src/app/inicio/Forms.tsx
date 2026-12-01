@@ -21,7 +21,6 @@ import {
 import FormRecebimento from "@/app/components/forms/FormRecebimento";
 import FormArmamento from "../components/forms/FormArmamento";
 import FormEquipe from "../components/forms/FormEquipe";
-import FormTrocasHe from "../components/forms/FormTrocasHe";
 import FormExpediente from "../components/forms/FormExpediente";
 import FormRevezamento from "../components/forms/FormRevezamento";
 import FormRotinaDiaria from "../components/forms/FormRotinaDiaria";
@@ -36,7 +35,7 @@ import FormInclusaoRetorno from "../components/forms/FormInclusaoRetorno";
 import FormDadosFinais from "../components/forms/FormDadosFinais";
 import FormAssinatura from "../components/forms/FormAssinatura";
 import FormEncerramento from "../components/forms/FormEncerramento";
-
+import FormTrocas from "@/app/components/forms/FormTrocas"
 // Dialogs, Hooks, Services e Tipos
 import DialogInfo, { dialogMsg } from "../components/dialog/DialogInfo";
 import DialogDate from "../components/dialog/DialogDate";
@@ -48,13 +47,13 @@ import { useSaveData } from "@/hooks/useSaveData";
 import { SucessAuth } from "../types/auth";
 import { Hours, Person } from "@/generated/prisma";
 import { useReportTab } from "@/hooks/useReportTab";
+import FormHe from "../components/forms/FormHe";
 
-// 1. Configuração centralizada: substitui o array elementLi E o switch gigante
 interface FormConfigItem {
   label: string;
   api: string;
   component: ElementType;
-  usesCacheProp?: boolean; // Caso algum form espere "cache" em vez de "cacheData"
+  usesCacheProp?: boolean;
 }
 
 export const FORMS_CONFIG: Record<string, FormConfigItem> = {
@@ -73,26 +72,31 @@ export const FORMS_CONFIG: Record<string, FormConfigItem> = {
     api: "/api/auth/form-equipe",
     component: FormEquipe,
   },
-  "trocas-he": {
-    label: "Trocas / HE",
-    api: "/api/auth/form-trocas-he",
-    component: FormTrocasHe,
-    usesCacheProp: true,
-  },
-  expediente: {
-    label: "Expediente",
-    api: "/api/auth/form-expediente",
-    component: FormExpediente,
-  },
   revezamento: {
     label: "Revezamento",
     api: "/api/auth/form-revezamento",
     component: FormRevezamento,
   },
+
   "rotina-diaria": {
     label: "Rotina Diária",
     api: "/api/auth/form-rotina-diaria",
     component: FormRotinaDiaria,
+  },
+  trocas: {
+    label: "Trocas",
+    api: "/api/auth/form-trocas",
+    component: FormTrocas,
+  },
+  he: {
+    label: "Hora Extra",
+    api: "/api/auth/form-he",
+    component: FormHe,
+  },
+  expediente: {
+    label: "Expediente",
+    api: "/api/auth/form-expediente",
+    component: FormExpediente,
   },
   "entrada-presos": {
     label: "Entrada Presos",
@@ -124,16 +128,17 @@ export const FORMS_CONFIG: Record<string, FormConfigItem> = {
     api: "/api/auth/form-escolta-nao-realizada",
     component: FormEscoltaNRealizada,
   },
-  sigo: {
-    label: "SIGO",
-    api: "/api/auth/form-sigo",
-    component: FormSigo,
-  },
   "inclusao-retorno": {
     label: "Inclusão/Retorno",
     api: "/api/auth/form-inclusao-retorno",
     component: FormInclusaoRetorno,
   },
+  sigo: {
+    label: "SIGO",
+    api: "/api/auth/form-sigo",
+    component: FormSigo,
+  },
+
   "dados-finais": {
     label: "Dados Finais",
     api: "/api/auth/form-dados-finais",
@@ -181,8 +186,7 @@ export default function Initial({
   const [generateDataForm, setGenerateDataForm] = useState(false);
   const [formDataReady, setFormDataReady] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
-  const [dateCalendar, setDateCalendar] = useState<Date | undefined>(
-  );
+  const [dateCalendar, setDateCalendar] = useState<Date | undefined>();
 
   const [progress, setProgress] = useState(false);
 

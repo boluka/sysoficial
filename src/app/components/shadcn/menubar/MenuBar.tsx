@@ -9,12 +9,10 @@ import {
 } from "@/components/ui/menubar"; // Seu import atual do shadcn
 import { useReportTab, FormKey } from "@/hooks/useReportTab";
 import { FORMS_CONFIG } from "@/app/inicio/Forms";
-import { Play } from "lucide-react";
 
 export function MenuBar() {
   const { activeTab, setActiveTab } = useReportTab();
 
-  // Helper para renderizar cada item do menu com destaque na aba ativa
   const renderMenuItem = (key: FormKey) => {
     const isActive = activeTab === key;
     return (
@@ -53,7 +51,8 @@ export function MenuBar() {
         <MenubarContent className="bg-cinza-escuro  text-white ring-1 ring-gray-500/70">
           {renderMenuItem("revezamento")}
           {renderMenuItem("rotina-diaria")}
-           {renderMenuItem("trocas-he")}
+          {renderMenuItem("trocas")}
+          {renderMenuItem("he")}
           {renderMenuItem("expediente")}
           
         </MenubarContent>

@@ -1,20 +1,10 @@
 import { prisma } from "@/app/api/prisma-adapter";
 import { dialogMsg } from "@/app/components/dialog/DialogInfo";
 import { SucessAuth } from "@/app/types/auth";
-import { FormTrocaHe } from "@/generated/prisma";
-import { PrismaClientKnownRequestError } from "@/generated/prisma/runtime/client";
+import { FormTrocas } from "@/generated/prisma";
+import { InputJsonValue, PrismaClientKnownRequestError } from "@/generated/prisma/runtime/client";
 import { NextResponse } from "next/server";
-
-function handlePrismaError(error: PrismaClientKnownRequestError): string {
-  switch (error.code) {
-    case "P2002":
-      return "Já existe um registro com estes dados únicos no sistema.";
-    case "P2025":
-      return "Operação falhou: Registro requerido não foi encontrado.";
-    default:
-      return "Erro de consistência de dados no banco.";
-  }
-}
+import prismaError from "../../PrismaError";
 
 export async function GET(request: Request) {
   try {
@@ -36,7 +26,7 @@ export async function GET(request: Request) {
       update: {},
       create: { data },
     });
-    const returnData = await prisma.formTrocaHe.findUnique({
+    const returnData = await prisma.formTrocas.findUnique({
       where: { relatorioId: relatorioDia.id },
     });
     if (!returnData) {
@@ -53,13 +43,13 @@ export async function GET(request: Request) {
       { status: 200 },
     );
   } catch (error) {
-    console.log("Erro crítico no GET /api/form-troca-he", error);
+    console.log("Erro crítico no GET /api/form-trocas", error);
 
     if (error instanceof PrismaClientKnownRequestError) {
       return NextResponse.json(
         {
           sucess: false,
-          error: handlePrismaError(error),
+          error: prismaError(error),
         } as SucessAuth,
         { status: 400 },
       );
@@ -88,37 +78,38 @@ export async function POST(request: Request) {
     }
     const { date, data } = body as {
       date: string;
-      data: FormTrocaHe;
+      data: FormTrocas;
     };
     const dateFormat = date.split("T")[0];
-    const { id, relatorioId, ...dataForm } = data;
+
+    const { servidores } = data;
     const relatorioDia = await prisma.relatorioDoDia.upsert({
       where: { data: dateFormat },
       update: {},
       create: { data: dateFormat },
     });
-    await prisma.formTrocaHe.upsert({
+    await prisma.formTrocas.upsert({
       where: { relatorioId: relatorioDia.id },
-      update: { ...dataForm },
+      update: { servidores: servidores as InputJsonValue },
       create: {
-        ...dataForm,
+        servidores: servidores as InputJsonValue,
         relatorioId: relatorioDia.id,
       },
     });
     return NextResponse.json(
       {
         sucess: true,
-        message: "Formulário de armamento salvo com sucesso",
+        message: "Formulário salvo com sucesso",
       } as SucessAuth,
       { status: 201 },
     );
   } catch (error) {
-    console.log("Erro crítico no POST /api/form-troca-he:", error);
+    console.log("Erro crítico no POST /api/form-trocas", error);
     if (error instanceof PrismaClientKnownRequestError) {
       return NextResponse.json(
         {
           sucess: false,
-          error: handlePrismaError(error),
+          error: prismaError(error),
         } as SucessAuth,
         { status: 400 },
       );

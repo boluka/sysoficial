@@ -24,7 +24,8 @@ model RelatorioDoDia {
   formRecebimento            FormRecebimento?
   formArmamento              FormArmamento?
   formEquipe                 FormEquipe?
-  formTrocaHe                FormTrocaHe?
+  formTrocas                 FormTrocas?
+  formHe                     FormHe?
   formExpediente             FormExpediente?
   formRevezamento            FormRevezamento?
   formRotinaDiaria           FormRotinaDiaria?
@@ -85,19 +86,18 @@ model FormEquipe {
   relatorio      RelatorioDoDia @relation(fields: [relatorioId], references: [id], onDelete: Cascade)
 }
 
-model FormTrocaHe {
-  id              Int            @id @default(autoincrement())
-  substituto      String?
-  substituido     String?
-  data_entrada    String?
-  horario_entrada String?
-  data_saida      String?
-  horario_saida   String?
-  servidor_he     String?
-  inicio_he       String?
-  termino_he      String?
-  relatorioId     String         @unique
-  relatorio       RelatorioDoDia @relation(fields: [relatorioId], references: [id], onDelete: Cascade)
+model FormHe {
+  id            Int            @id @default(autoincrement())
+  servidores Json?
+  relatorioId   String         @unique
+  relatorio     RelatorioDoDia @relation(fields: [relatorioId], references: [id], onDelete: Cascade)
+}
+
+model FormTrocas {
+  id            Int            @id @default(autoincrement())
+  servidores Json?
+  relatorioId   String         @unique
+  relatorio     RelatorioDoDia @relation(fields: [relatorioId], references: [id], onDelete: Cascade)
 }
 
 model FormExpediente {
