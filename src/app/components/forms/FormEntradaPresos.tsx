@@ -47,43 +47,14 @@ export default function FormEntradaPresos({
   generateData,
   readyData,
 }: FormProps<ObjFormEntradaPresos>) {
+  const [tabelaEntradaPresos, setTabelaEntradaPresos] = useState<
+    FormatoTabelaEntrada[]
+  >([]);
   const [nomeEntradaPreso, setNomeEntradaPreso] = useState("");
   const [documentoEntradaPreso, setDocumentoEntradaPreso] = useState("");
   const [procedenciaEntradaPreso, setProcedenciaEntradaPreso] = useState("");
   const [autorizadoEntradaPreso, setAutorizadoEntradaPreso] = useState("");
   const [linhaSelecionada, setLinhaSelecionada] = useState({});
-  const valorCampoVazio = useRef(5);
-
-  useEffect(() => {
-    if (generateData) {
-      onSave({
-        id: 0,
-        relatorioId: "",
-        presos: JSON.stringify(limparCamposVazios()),
-      });
-      if (readyData) {
-        readyData(true);
-      }
-    }
-  }, [generateData]);
-
-  useEffect(() => {
-    if (cacheData && cacheData.payload) {
-      const { presos } = cacheData.payload;
-      if (presos) {
-        setTabelaEntradaPresos(JSON.parse(presos.toString()));
-      }
-    } else {
-      setTabelaEntradaPresos(gerarCamposVazios(valorCampoVazio.current));
-    }
-  }, [cacheData]);
-
-  const limparCamposVazios = (): FormatoTabelaEntrada[] => {
-    const arr = [...tabelaEntradaPresos];
-    return arr.filter((_) => {
-      return _.nome !== "--";
-    });
-  };
 
   const camposEntradaPresos = useMemo(
     () => [
@@ -112,6 +83,30 @@ export default function FormEntradaPresos({
     ],
   );
 
+  useEffect(() => {
+    if (generateData) {
+      onSave({
+        id: 0,
+        relatorioId: "",
+        presos: tabelaEntradaPresos.length > 0 ? JSON.stringify(tabelaEntradaPresos) : '[]',
+      });
+      readyData && readyData(true)
+    }
+  }, [generateData]);
+
+  useEffect(() => {
+    if (cacheData && cacheData.payload) {
+      const { presos } = cacheData.payload;
+      if (presos) {
+        setTabelaEntradaPresos(JSON.parse(presos.toString()));
+      }
+    } else {
+      setTabelaEntradaPresos([]);
+    }
+  }, [cacheData]);
+
+  
+
   const limparCampos = () => {
     setNomeEntradaPreso("");
     setDocumentoEntradaPreso("");
@@ -119,33 +114,12 @@ export default function FormEntradaPresos({
     setAutorizadoEntradaPreso("");
   };
 
-  const gerarCamposVazios = (i: number): FormatoTabelaEntrada[] => {
-    const arr = [];
-    for (let v = 1; v <= i; v++) {
-      arr.push({
-        nome: "--",
-        documento: "--",
-        procedencia: "--",
-        autorizado: "--",
-      });
-    }
-    return arr;
-  };
-
-  const [tabelaEntradaPresos, setTabelaEntradaPresos] = useState<
-    FormatoTabelaEntrada[]
-  >(gerarCamposVazios(valorCampoVazio.current));
 
   const handlerInserir = (e: any) => {
     e.preventDefault();
     setTabelaEntradaPresos((prev) => {
-      let arr = [...prev];
-      let elemento = arr[0];
-      if (elemento && elemento.autorizado == "--") {
-        arr.shift();
-      }
       return [
-        ...arr,
+        ...prev,
         {
           nome: nomeEntradaPreso,
           documento: documentoEntradaPreso,
@@ -163,10 +137,6 @@ export default function FormEntradaPresos({
     }
     setTabelaEntradaPresos((prev) => {
       let arr = [...prev];
-      if (arr.length <= 1) {
-        return gerarCamposVazios(valorCampoVazio.current);
-      }
-
       return arr.filter((_) => _ !== linhaSelecionada);
     });
     setLinhaSelecionada({});

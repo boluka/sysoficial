@@ -2,19 +2,16 @@
 import { useEffect, useState } from "react";
 import DateComponent from "../date/date";
 import InputComponentForm from "../input/InputComponentForm";
-import SelectComponent from "../select/Select";
 import TextAreaComponent from "../textarea/TextAreaComponent";
 import TimeComponent from "../time/TimeComponent";
 import FormDefault from "./FormDefault";
 import styles from "./styles-forms.module.css";
 import {
   FormExpediente as ObjFormExpediente,
-  Person,
 } from "@/generated/prisma";
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -27,16 +24,16 @@ export default function FormExpediente({
   person,
   cacheData,
   onSave,
+  readyData,
+  generateData,
 }: FormProps<ObjFormExpediente>) {
-
   const [linhaSelecionada, setLinhaSelecionada] = useState<number | null>(null);
-  // const [falta, setFalta] = useState<Person>({ id: 0, name: "" });
   const [verifyString, setVerifyString] = useState(true);
   const [pessoaExpediente, setPessoaExpediente] = useState<string | null>(null);
   const [pessoaFalta, setPessoaFalta] = useState<string | null>(null);
   const [pessoaAtraso, setPessoaAtraso] = useState<string | null>(null);
-  const [atrasoHorarioDe, setAtrasoHorarioDe] = useState<string>("");
-  const [atrasoHorarioAte, setAtrasoHorarioAte] = useState<string>("");
+  const [atrasoHorarioDe, setAtrasoHorarioDe] = useState("00:00");
+  const [atrasoHorarioAte, setAtrasoHorarioAte] = useState("00:00");
   const [pessoaFerias, setPessoaFerias] = useState<string | null>(null);
   const [feriasDataAte, setFeriasDataAte] = useState("");
   const [pessoaRetornoFerias, setPessoaRetornoFerias] = useState<string | null>(
@@ -54,44 +51,40 @@ export default function FormExpediente({
   ]);
 
   useEffect(() => {
-    if (cacheData) {
-      if (cacheData.payload) {
-        const {
-          pessoa_falta,
-          pessoa_atraso,
-          atraso_horario_de,
-          atraso_horario_ate,
-          pessoa_ferias,
-          ferias_ate,
-          retorno_ferias,
-          pessoa_atestado,
-          atestado_dias,
-          retorno_atestado,
-          observacoes,
-          pessoas_expediente,
-        } = cacheData.payload;
-        setPessoaFalta(pessoa_falta);
-        setPessoaAtraso(pessoa_atraso);
-        setAtrasoHorarioDe(atraso_horario_de ?? "");
-        setAtrasoHorarioAte(atraso_horario_ate ?? "");
-        setPessoaFerias(pessoa_ferias);
-        setFeriasDataAte(ferias_ate ?? "");
-        setPessoaRetornoFerias(retorno_ferias);
-        setPessoaAtestado(pessoa_atestado);
-        setObservacoes(observacoes ?? "")
-        setAtestadoDias(String(atestado_dias) ?? "");
-        setPessoaRetornoAtestado(retorno_atestado);
-        if (pessoas_expediente) {
-          //verificar '--' para liberar o verifyString
-          //Verificar porque as inserções estão sobrescrevendo a tabela
-          const parseJson = JSON.parse(pessoas_expediente.toString());
-          if ((parseJson as string).includes("--") && verifyString == false) {
-            setVerifyString(true);
-          } else {
-            setVerifyString(false);
-          }
-          setPessoaExpedienteTable(parseJson.split(","));
+    if (cacheData && cacheData.payload) {
+      const {
+        pessoa_falta,
+        pessoa_atraso,
+        atraso_horario_de,
+        atraso_horario_ate,
+        pessoa_ferias,
+        ferias_ate,
+        retorno_ferias,
+        pessoa_atestado,
+        atestado_dias,
+        retorno_atestado,
+        observacoes,
+        pessoas_expediente,
+      } = cacheData.payload;
+      setPessoaFalta(pessoa_falta);
+      setPessoaAtraso(pessoa_atraso);
+      setAtrasoHorarioDe(atraso_horario_de ?? "");
+      setAtrasoHorarioAte(atraso_horario_ate ?? "");
+      setPessoaFerias(pessoa_ferias);
+      setFeriasDataAte(ferias_ate ?? "");
+      setPessoaRetornoFerias(retorno_ferias);
+      setPessoaAtestado(pessoa_atestado);
+      setObservacoes(observacoes ?? "");
+      setAtestadoDias(String(atestado_dias) ?? "");
+      setPessoaRetornoAtestado(retorno_atestado);
+      if (pessoas_expediente) {
+        const parseJson = JSON.parse(pessoas_expediente.toString());
+        if ((parseJson as string).includes("--") && verifyString == false) {
+          setVerifyString(true);
+        } else {
+          setVerifyString(false);
         }
+        setPessoaExpedienteTable(parseJson.split(","));
       }
     } else {
       setPessoaFalta(null);
@@ -104,27 +97,33 @@ export default function FormExpediente({
       setPessoaAtestado(null);
       setAtestadoDias("");
       setPessoaRetornoAtestado(null);
-      setObservacoes("")
-      setPessoaExpedienteTable(['--', '--']);
-      if(!verifyString) setVerifyString(true);
+      setObservacoes("");
+      setPessoaExpedienteTable(["--", "--"]);
+      if (!verifyString) setVerifyString(true);
     }
   }, [cacheData]);
-  onSave({
-    id: 0,
-    pessoa_falta: pessoaFalta,
-    pessoa_atraso: pessoaAtraso,
-    atraso_horario_de: atrasoHorarioDe.length > 0 ? atrasoHorarioDe : null,
-    atraso_horario_ate: atrasoHorarioAte.length > 0 ? atrasoHorarioDe : null,
-    pessoa_ferias: pessoaFerias,
-    ferias_ate: feriasDataAte.length > 0 ? atrasoHorarioDe : null,
-    retorno_ferias: pessoaRetornoFerias,
-    pessoa_atestado: pessoaAtestado,
-    atestado_dias: atestadoDias ? Number(atestadoDias) : null,
-    retorno_atestado: pessoaRetornoAtestado,
-    observacoes: observacoes.length > 0 ? observacoes : null,
-    pessoas_expediente: JSON.stringify(pessoaExpedienteTable?.toString()),
-    relatorioId: "",
-  });
+  useEffect(() => {
+    if (generateData) {
+      onSave({
+        id: 0,
+        pessoa_falta: pessoaFalta,
+        pessoa_atraso: pessoaAtraso,
+        atraso_horario_de: atrasoHorarioDe.length > 0 ? atrasoHorarioDe : null,
+        atraso_horario_ate:
+          atrasoHorarioAte.length > 0 ? atrasoHorarioAte : null,
+        pessoa_ferias: pessoaFerias,
+        ferias_ate: feriasDataAte.length > 0 ? feriasDataAte : null,
+        retorno_ferias: pessoaRetornoFerias,
+        pessoa_atestado: pessoaAtestado,
+        atestado_dias: atestadoDias ? Number(atestadoDias) : null,
+        retorno_atestado: pessoaRetornoAtestado,
+        observacoes: observacoes.length > 0 ? observacoes : null,
+        pessoas_expediente: JSON.stringify(pessoaExpedienteTable?.toString()),
+        relatorioId: "",
+      });
+      readyData && readyData(true);
+    }
+  }, [generateData]);
   const comboboxBasicPerson = (
     changeState: [
       onChange: (person: string | null) => void,
@@ -215,7 +214,7 @@ export default function FormExpediente({
                 return (
                   <TableRow
                     key={i}
-                    className={` ${isSelect && "bg-cinza-maisclaro!"}`}
+                    className={` ${isSelect && "bg-cinza-maisclaro!"} cursor-pointer`}
                     onClick={() => servidor !== "--" && setLinhaSelecionada(i)}
                   >
                     <TableCell className="font-medium">{servidor}</TableCell>
@@ -281,7 +280,12 @@ export default function FormExpediente({
         </div>
         <div>
           <p className="text-amarelo-claro text-left">Observações:</p>
-          <TextAreaComponent width="w-full" height="h-20" setTextArea={setObservacoes} value={observacoes}/>
+          <TextAreaComponent
+            width="w-full"
+            height="h-20"
+            setTextArea={setObservacoes}
+            value={observacoes}
+          />
         </div>
       </section>
     </FormDefault>

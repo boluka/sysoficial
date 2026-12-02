@@ -18,6 +18,14 @@ export default function FormEncerramento({
   readyData,
   person,
 }: FormProps<ObjFormEncerramento>) {
+  const [textArea, setTextArea] = useState("");
+  const [chefeRecebe, setChefeRecebe] = useState("");
+  const [chefeEntrega, setChefeEntrega] = useState("");
+  const [efetCarcerario, setEfetCarcerario] = useState("0");
+  const [transito, setTransito] = useState("0");
+  const [matCarga, setMatCarga] = useState<Situation>(
+    "Completo e sem alterações",
+  );
   useEffect(() => {
     if (generateData) {
       onSave({
@@ -48,27 +56,18 @@ export default function FormEncerramento({
       setChefeRecebe(chefeRecebe);
       setEfetCarcerario(efetivoCarc.toString());
       setTransito(transitoCarc.toString());
-      const [matCargaSituation, matCargaTextArea] = mat_carga.split(':');
-      setMatCarga(matCargaSituation?.trim() as Situation)
+      const [matCargaSituation, matCargaTextArea] = mat_carga.split(":");
+      setMatCarga(matCargaSituation?.trim() as Situation);
       setTextArea(matCargaTextArea?.trim());
     } else {
       setChefeEntrega("");
       setChefeRecebe("");
-      setEfetCarcerario("");
-      setTransito("");
-      setMatCarga("Completo e sem alterações")
+      setEfetCarcerario("0");
+      setTransito("0");
+      setMatCarga("Completo e sem alterações");
       setTextArea("");
     }
   }, [cacheData]);
-
-  const [textArea, setTextArea] = useState("");
-  const [chefeRecebe, setChefeRecebe] = useState("");
-  const [chefeEntrega, setChefeEntrega] = useState("");
-  const [efetCarcerario, setEfetCarcerario] = useState("");
-  const [transito, setTransito] = useState("");
-  const [matCarga, setMatCarga] = useState<Situation>(
-    "Completo e sem alterações",
-  );
 
   return (
     <FormDefault>

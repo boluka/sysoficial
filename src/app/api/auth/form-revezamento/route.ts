@@ -1,20 +1,10 @@
 import { prisma } from "@/app/api/prisma-adapter";
 import { dialogMsg } from "@/app/components/dialog/DialogInfo";
 import { SucessAuth } from "@/app/types/auth";
-import { FormExpediente, FormRevezamento } from "@/generated/prisma";
+import { FormRevezamento } from "@/generated/prisma";
 import { InputJsonValue, PrismaClientKnownRequestError } from "@/generated/prisma/runtime/client";
 import { NextResponse } from "next/server";
-
-function handlePrismaError(error: PrismaClientKnownRequestError): string {
-  switch (error.code) {
-    case "P2002":
-      return "Já existe um registro com estes dados únicos no sistema.";
-    case "P2025":
-      return "Operação falhou: Registro requerido não foi encontrado.";
-    default:
-      return "Erro de consistência de dados no banco.";
-  }
-}
+import prismaError from "../../PrismaError";
 
 export async function GET(request: Request) {
   try {
@@ -59,7 +49,7 @@ export async function GET(request: Request) {
       return NextResponse.json(
         {
           sucess: false,
-          error: handlePrismaError(error),
+          error: prismaError(error),
         } as SucessAuth,
         { status: 400 },
       );
@@ -91,7 +81,7 @@ export async function POST(request: Request) {
       data: FormRevezamento;
     };
     const dateFormat = date.split("T")[0];
-    const { id, relatorioId, ...dataForm } = data;
+    const { primeiro_turno, segundo_turno, terceiro_turno, quarto_turno } = data;
     const relatorioDia = await prisma.relatorioDoDia.upsert({
       where: { data: dateFormat },
       update: {},
@@ -99,9 +89,9 @@ export async function POST(request: Request) {
     });
     await prisma.formRevezamento.upsert({
       where: { relatorioId: relatorioDia.id },
-      update: {...dataForm as any},
+      update: {primeiro_turno: primeiro_turno as InputJsonValue, segundo_turno: segundo_turno as InputJsonValue, terceiro_turno: terceiro_turno as InputJsonValue, quarto_turno: quarto_turno as InputJsonValue},
       create: {
-        ...dataForm as any,
+        primeiro_turno: primeiro_turno as InputJsonValue, segundo_turno: segundo_turno as InputJsonValue, terceiro_turno: terceiro_turno as InputJsonValue, quarto_turno: quarto_turno as InputJsonValue,
         relatorioId: relatorioDia.id,
       },
     });
@@ -118,7 +108,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           sucess: false,
-          error: handlePrismaError(error),
+          error: prismaError(error),
         } as SucessAuth,
         { status: 400 },
       );

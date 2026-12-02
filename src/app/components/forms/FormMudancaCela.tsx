@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -56,6 +55,7 @@ export default function FormMudancaCela({
   const [tabelaDados, setTabelaDados] = useState<FormatoTabela[]>([]);
   const [linhaSelecionada, setLinhaSelecionada] = useState({});
   const [data, setData] = useState<FormMudancaCampos>(gerarCamposVazios());
+  
   useEffect(() => {
     if (cacheData && cacheData.payload) {
       const { presos } = cacheData.payload;
@@ -77,9 +77,7 @@ export default function FormMudancaCela({
         presos: JSON.stringify(tabelaDados),
         relatorioId: ""
       })
-      if(readyData){
-        readyData(true);
-      }
+      readyData && readyData(true)
     }
   }, [generateData])
  
@@ -205,24 +203,6 @@ export default function FormMudancaCela({
                   </TableRow>
                 );
               })}
-              {/* <TableRow>
-                <TableCell>Lucas Borgo Soares</TableCell>
-                <TableCell>1A</TableCell>
-                <TableCell>II</TableCell>
-                <TableCell className="border-r">55</TableCell>
-                <TableCell className="text-center">2A</TableCell>
-                <TableCell>I</TableCell>
-                <TableCell>35</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell>Mateus Borgo Soares</TableCell>
-                <TableCell>1A</TableCell>
-                <TableCell>II</TableCell>
-                <TableCell className="border-r">55</TableCell>
-                <TableCell className="text-center">2A</TableCell>
-                <TableCell>I</TableCell>
-                <TableCell>35</TableCell>
-              </TableRow> */}
             </TableBody>
           </Table>
         </section>
@@ -402,153 +382,6 @@ export default function FormMudancaCela({
           </fieldset>
         </div>
       </section>
-      {/* <h2 className="text-center bg-cinza-escuro rounded-[5px] text-amarelo-claro text-[1.3em] font-bold">
-        Pedido de Seguro:
-      </h2>
-      <section className={`${styles["style-div"]}`}>
-        <div className="flex">
-          <p>Nome: </p>
-          <InputComponentForm type="text" width="w-full" />
-        </div>
-        <div className="flex justify-between gap-3">
-          <fieldset className="flex flex-col grow gap-3 border border-amarelo-claro rounded-[5px] p-2">
-            <legend className=" text-amarelo-claro text-center">De:</legend>
-            <div className="flex justify-center gap-2">
-              <p>PAV:</p>
-              <SelectComponentForm
-                type="text"
-                width="w-[80%]"
-                onChange={handleChange}
-                name="2.de.pav"
-              >
-                {["", "I", "II"].map((e) => {
-                  return (
-                    <option
-                      className={`${styles["style-opt"]}`}
-                      key={e}
-                      value={e}
-                    >
-                      {e === "" ? "Selecione uma opção..." : e}
-                    </option>
-                  );
-                })}
-              </SelectComponentForm>
-            </div>
-            <div className="flex justify-center gap-2">
-              <p>SOL:</p>
-              <SelectComponentForm
-                type="text"
-                width="w-[80%]"
-                onChange={handleChange}
-                name="2.de.sol"
-              >
-                {["", "1A", "2A", "3A", "1B", "2B", "3B", "DISC", "ALA G"].map(
-                  (e) => {
-                    return (
-                      <option
-                        className={`${styles["style-opt"]}`}
-                        key={e}
-                        value={e}
-                      >
-                        {e === "" ? "Selecione uma opção..." : e}
-                      </option>
-                    );
-                  },
-                )}
-              </SelectComponentForm>
-            </div>
-            <div className="flex justify-center gap-2">
-              <p>CELA:</p>
-              <SelectComponentForm
-                type="text"
-                width="w-[80%]"
-                onChange={handleChange}
-                name="2.de.cela"
-              >
-                {["", "1", "2", "3", "4", "5", "6"].map((e) => {
-                  return (
-                    <option
-                      className={`${styles["style-opt"]}`}
-                      key={e}
-                      value={e}
-                    >
-                      {e === "" ? "Selecione uma opção..." : e}
-                    </option>
-                  );
-                })}
-              </SelectComponentForm>
-            </div>
-          </fieldset>
-          <fieldset className="flex flex-col grow gap-3 border border-amarelo-claro rounded-[5px] p-2">
-            <legend className=" text-amarelo-claro text-center">Para:</legend>
-            <div className="flex justify-center gap-2">
-              <p>PAV:</p>
-              <SelectComponentForm
-                type="text"
-                width="w-[80%]"
-                onChange={handleChange}
-                name="2.para.pav"
-              >
-                {["", "I", "II"].map((e) => {
-                  return (
-                    <option
-                      className={`${styles["style-opt"]}`}
-                      key={e}
-                      value={e}
-                    >
-                      {e === "" ? "Selecione uma opção..." : e}
-                    </option>
-                  );
-                })}
-              </SelectComponentForm>
-            </div>
-            <div className="flex justify-center gap-2">
-              <p>SOL:</p>
-              <SelectComponentForm
-                type="text"
-                width="w-[80%]"
-                onChange={handleChange}
-                name="2.para.sol"
-              >
-                {["", "1A", "2A", "3A", "1B", "2B", "3B", "DISC", "ALA G"].map(
-                  (e) => {
-                    return (
-                      <option
-                        className={`${styles["style-opt"]}`}
-                        key={e}
-                        value={e}
-                      >
-                        {e === "" ? "Selecione uma opção..." : e}
-                      </option>
-                    );
-                  },
-                )}
-              </SelectComponentForm>
-            </div>
-            <div className="flex justify-center gap-2">
-              <p>CELA:</p>
-              <SelectComponentForm
-                type="text"
-                width="w-[80%]"
-                onChange={handleChange}
-                name="2.para.cela"
-              >
-                {["", "1", "2", "3", "4", "5", "6"].map((e) => {
-                  return (
-                    <option
-                      className={`${styles["style-opt"]}`}
-                      key={e}
-                      value={e}
-                    >
-                      {e === "" ? "Selecione uma opção..." : e}
-                    </option>
-                  );
-                })}
-              </SelectComponentForm>
-            </div>
-          </fieldset>
-        </div>
-      </section> */}
     </FormDefault>
   );
 }

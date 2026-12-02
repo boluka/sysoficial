@@ -8,7 +8,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import InputComponentForm from "../input/InputComponentForm";
-import SelectComponent from "../select/Select";
 import FormDefault from "./FormDefault";
 import styles from "./styles-forms.module.css";
 import { useEffect, useState } from "react";

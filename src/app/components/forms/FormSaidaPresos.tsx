@@ -11,8 +11,8 @@ import {
 import InputComponentForm from "../input/InputComponentForm";
 import FormDefault from "./FormDefault";
 import styles from "./styles-forms.module.css";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { FormSaidaPresos as  ObjFormSaidaPresos} from "@/generated/prisma";
+import { useEffect, useMemo, useState } from "react";
+import { FormSaidaPresos as ObjFormSaidaPresos } from "@/generated/prisma";
 import { FormProps } from "@/app/interfaces/FormProps";
 
 interface FormatoTabelaSaida {
@@ -22,22 +22,24 @@ interface FormatoTabelaSaida {
   autorizado: string;
 }
 const gerarInputComponentForm = (
-    nomeP: string,
-    props: [value: string, onChange: (value: string) => void],
-  ) => {
-    const [value, onChange] = props;
-    return (
-      <div className="flex gap-2" key={nomeP}>
-        <p>{nomeP}</p>
-        <InputComponentForm
-          type="text"
-          width="w-full"
-          value={value}
-          onChange={(e:any) => {onChange(e.target.value)}}
-        />
-      </div>
-    );
-  };
+  nomeP: string,
+  props: [value: string, onChange: (value: string) => void],
+) => {
+  const [value, onChange] = props;
+  return (
+    <div className="flex gap-2" key={nomeP}>
+      <p>{nomeP}</p>
+      <InputComponentForm
+        type="text"
+        width="w-full"
+        value={value}
+        onChange={(e: any) => {
+          onChange(e.target.value);
+        }}
+      />
+    </div>
+  );
+};
 
 export default function FormaSaidaPresos({
   cacheData,
@@ -45,66 +47,65 @@ export default function FormaSaidaPresos({
   generateData,
   readyData,
 }: FormProps<ObjFormSaidaPresos>) {
+  const [tabelaSaidaPresos, setTabelaSaidaPresos] = useState<
+    FormatoTabelaSaida[]
+  >([]);
   const [linhaSelecionada, setLinhaSelecionada] = useState({});
   const [nomeSaidaPreso, setNomeSaidaPreso] = useState("");
   const [documentoSaidaPreso, setDocumentoSaidaPreso] = useState("");
   const [destinoSaidaPreso, setDestinoSaidaPreso] = useState("");
   const [autorizadoSaidaPreso, setAutorizadoSaidaPreso] = useState("");
-  const valorCampoVazio = useRef(5);
+
+  const camposSaidaPresos = useMemo(
+    () => [
+      { nome: "Nome:", value: nomeSaidaPreso, onchange: setNomeSaidaPreso },
+      {
+        nome: "Documento:",
+        value: documentoSaidaPreso,
+        onchange: setDocumentoSaidaPreso,
+      },
+      {
+        nome: "Destino:",
+        value: destinoSaidaPreso,
+        onchange: setDestinoSaidaPreso,
+      },
+      {
+        nome: "Autorizado:",
+        value: autorizadoSaidaPreso,
+        onchange: setAutorizadoSaidaPreso,
+      },
+    ],
+    [
+      nomeSaidaPreso,
+      documentoSaidaPreso,
+      destinoSaidaPreso,
+      autorizadoSaidaPreso,
+    ],
+  );
 
   useEffect(() => {
-      if (generateData) {
-        onSave({
-          id: 0,
-          relatorioId: "",
-          presos: JSON.stringify(limparCamposVazios()),
-        });
-        if (readyData) {
-          readyData(true);
-        }
-      }
-    }, [generateData]);
-  
-    useEffect(() => {
-      if (cacheData && cacheData.payload) {
-        const { presos } = cacheData.payload;
-        console.log(presos)
-        if (presos) {
-          setTabelaSaidaPresos(JSON.parse(presos.toString()));
-        }
-      } else {
-        setTabelaSaidaPresos(gerarCamposVazios(valorCampoVazio.current));
-      }
-    }, [cacheData]);
-  
-    const limparCamposVazios = (): FormatoTabelaSaida[] => {
-      const arr = [...tabelaSaidaPresos];
-      return arr.filter((_) => {
-        return _.nome !== "--";
+    if (generateData) {
+      console.log(tabelaSaidaPresos.toString())
+      onSave({
+        id: 0,
+        relatorioId: "",
+        presos: tabelaSaidaPresos.length > 0 ? JSON.stringify(tabelaSaidaPresos) : '[]',
       });
-    };
+      readyData && readyData(true);
+    }
+  }, [generateData]);
 
-  const camposSaidaPresos = useMemo(() => [
-    { nome: "Nome:", value: nomeSaidaPreso, onchange: setNomeSaidaPreso },
-    {
-      nome: "Documento:",
-      value: documentoSaidaPreso,
-      onchange: setDocumentoSaidaPreso,
-    },
-    {
-      nome: "Destino:",
-      value: destinoSaidaPreso,
-      onchange: setDestinoSaidaPreso,
-    },
-    {
-      nome: "Autorizado:",
-      value: autorizadoSaidaPreso,
-      onchange: setAutorizadoSaidaPreso,
-    },
-  ], [nomeSaidaPreso, documentoSaidaPreso, destinoSaidaPreso, autorizadoSaidaPreso]);
-  const [tabelaSaidaPresos, setTabelaSaidaPresos] = useState<
-    FormatoTabelaSaida[]
-  >([]);
+  useEffect(() => {
+    if (cacheData && cacheData.payload) {
+      const { presos } = cacheData.payload;
+      if (presos) {
+        setTabelaSaidaPresos(JSON.parse(presos.toString()));
+      }
+    } else {
+      setTabelaSaidaPresos([]);
+    }
+  }, [cacheData]);
+
   const limparCampos = () => {
     setNomeSaidaPreso("");
     setDocumentoSaidaPreso("");
@@ -112,30 +113,11 @@ export default function FormaSaidaPresos({
     setAutorizadoSaidaPreso("");
   };
 
-  const gerarCamposVazios = (i: number): FormatoTabelaSaida[] => {
-    const arr = [];
-    for (let v = 1; v <= i; v++) {
-      arr.push({
-        nome: "--",
-        documento: "--",
-        destino: "--",
-        autorizado: "--",
-      });
-    }
-    return arr;
-  };
-
-  
   const handlerInserir = (e: any) => {
     e.preventDefault();
     setTabelaSaidaPresos((prev) => {
-      let arr = [...prev];
-      let elemento = arr[0];
-      if (elemento && elemento.autorizado == "--") {
-        arr.shift();
-      }
       return [
-        ...arr,
+        ...prev,
         {
           nome: nomeSaidaPreso,
           documento: documentoSaidaPreso,
@@ -153,10 +135,6 @@ export default function FormaSaidaPresos({
     }
     setTabelaSaidaPresos((prev) => {
       let arr = [...prev];
-      if (arr.length <= 1) {
-        return gerarCamposVazios(valorCampoVazio.current);
-      }
-
       return arr.filter((_) => _ !== linhaSelecionada);
     });
     setLinhaSelecionada({});
@@ -190,10 +168,15 @@ export default function FormaSaidaPresos({
               </TableRow>
             </TableHeader>
             <TableBody>
-                {tabelaSaidaPresos.map((e, i) => {
-                  const linha = linhaSelecionada === e
+              {tabelaSaidaPresos &&
+                tabelaSaidaPresos.map((e, i) => {
+                  const linha = linhaSelecionada === e;
                   return (
-                    <TableRow key={i} onClick={() => setLinhaSelecionada(e)} className={`${linha && "bg-cinza-maisclaro" } cursor-pointer`}>
+                    <TableRow
+                      key={i}
+                      onClick={() => setLinhaSelecionada(e)}
+                      className={`${linha && "bg-cinza-maisclaro"} cursor-pointer`}
+                    >
                       <TableCell>{e.nome}</TableCell>
                       <TableCell>{e.documento}</TableCell>
                       <TableCell>{e.destino}</TableCell>

@@ -4,7 +4,6 @@ import Report from "../components/report/Report";
 import dynamic from "next/dynamic";
 import { useReportExport } from "@/hooks/useReportExport";
 import { useSearchParams } from "next/navigation";
-import { FormAssinatura } from "@/generated/prisma";
 import { ReportPayload } from "../types/form";
 
 const PDFViewer = dynamic(
@@ -14,14 +13,17 @@ const PDFViewer = dynamic(
     loading: () => <p>Carregando PDF...</p>,
   },
 );
-
-const reportContent = () => {
+const CustomPDFViewer = dynamic(() => import("@/app/components/report/LivePDFViewer"), {
+  ssr:false,
+  loading: () => <p>Carregar PDF...</p>
+})
+const ReportContent = () => {
   const { fetchDataReport } = useReportExport();
   const [data, setData] = useState<ReportPayload>();
   const [loading, setLoading] = useState(true);
   const useSearch = useSearchParams();
   const date = useSearch.get("date");
-  
+
   useEffect(() => {
     if (!date) {
       setLoading(false);
@@ -31,9 +33,10 @@ const reportContent = () => {
       try {
         const dataReport = await fetchDataReport(date);
         if (dataReport.sucess) {
+          const {formAssinatura, formRecebimento} = dataReport.payload
           setData({
             payload: {
-              formAssinatura: dataReport.payload.formAssinatura,
+              formRecebimento,
             },
           });
         }
@@ -44,15 +47,20 @@ const reportContent = () => {
       }
     })();
   }, [useSearch]);
-  if (loading) return <p >Buscando dados do relatório...</p>;
+  if (loading) return <p>Buscando dados do relatório...</p>;
   if (!data) return <p>Nenhum dado encontrado para a data informada.</p>;
 
   return (
-    <PDFViewer style={{ width: "100%", height: "100vh" }}>
-      <Report payload={data.payload} />
-    </PDFViewer>
+    // <PDFViewer style={{ width: "100%", height: "100vh" }}>
+    //   <Report payload={data.payload} />
+    // </PDFViewer>
+    <CustomPDFViewer payload={data.payload}/>
   );
 };
 export default function Page() {
-  return reportContent();
+  return (
+    <Suspense fallback={<p>Carregando parâmetros...</p>}>
+      <ReportContent/>
+    </Suspense>
+  );
 }

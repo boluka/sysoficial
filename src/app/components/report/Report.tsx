@@ -1,9 +1,18 @@
 import { ReportPayload } from "@/app/types/form";
-import { Page, Text, View, Document, StyleSheet } from "@react-pdf/renderer";
+import {
+  Page,
+  Text,
+  View,
+  Document,
+  StyleSheet,
+  Image,
+} from "@react-pdf/renderer";
+import { useRef } from "react";
 // Create styles
 const styles = StyleSheet.create({
   page: {
-    padding: 48,
+    paddingHorizontal: 32,
+    paddingTop: 10,
     fontSize: 11,
     lineHeight: 1.6,
     color: "#3f3f46",
@@ -13,7 +22,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     borderBottomWidth: 1,
     borderBottomColor: "#e4e4e7",
-    paddingBottom: 12,
   },
   title: {
     fontSize: 26,
@@ -26,27 +34,72 @@ const styles = StyleSheet.create({
   paragraph: {
     marginTop: 20,
   },
+  logoContainer: {
+    width: 120,
+    height: 80,
+    flexDirection: "row",
+    alignItems: "flex-end",
+    justifyContent: "flex-end",
+  },
+  logoImage: {
+    width: "100%",
+    height: "100%",
+    objectFit: "contain",
+  },
+  logoImageE: {
+    alignSelf: 'center',
+    width: "85%",
+    height: "85%",
+    objectFit: "contain",
+  },
+  textReport: {
+    fontSize: 11,
+    lineHeight: 0,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingVertical: 3,
+    marginTop: 5,
+    backgroundColor: "#6B6B6B",
+    textAlign: "center",
+    fontWeight: "bold",
+    color: "#ffffff",
+  },
 });
 
-// Create Document Component
+const LogoPoliciaPenal = () => {
+  return <Image src={{ uri: "/policia_penal.jpg" }} style={styles.logoImageE} />;
+};
+const LogoGovMS = () => {
+  return <Image src={{ uri: "/governo_ms.png" }} style={styles.logoImage} />;
+};
+
+export const REPORT_VERSION = Date.now();
 export default function Report({ payload }: ReportPayload) {
   return (
     <Document>
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
-          <Text>{payload.formAssinatura?.entrega_nome ?? ""}</Text>
+          <View style={styles.logoContainer}> {<LogoPoliciaPenal />}</View>
+          <View style={{ alignItems: "center", justifyContent: "center" }}>
+            <Text style={{ fontWeight: "bold", textAlign: "center" }}>
+              AGEPEN
+            </Text>
+            <Text style={{ fontSize: 10, lineHeight: 1, textAlign: "center" }}>
+              Agência Estadual de Administração do {"\n"} Sistema Penitenciário
+            </Text>
+            <Text style={{ fontSize: 8, marginTop: 7, lineHeight: 1 }}>
+              INSTITUTO PENAL DE CAMPO GRANDE - IPCG
+            </Text>
+          </View>
+          <View style={styles.logoContainer}> {<LogoGovMS />}</View>
         </View>
-        <Text style={styles.title}>Documents, written in React</Text>
-
-        <Text style={styles.paragraph}>
-          Everything on this page is a component. View lays things out with
-          flexbox, Text renders the copy, and StyleSheet keeps styling close to
-          the CSS you already write.
-        </Text>
-        <Text style={styles.paragraph}>
-          Edit any value above and the page redraws. No template language, no
-          build step, just React.
-        </Text>
+        <View>
+          <Text style={styles.textReport}>
+            RELATÓRIO DAS OCORRÊNCIA:{" "}
+            {payload.formRecebimento?.plantao.toUpperCase()}
+          </Text>
+        </View>
       </Page>
     </Document>
   );

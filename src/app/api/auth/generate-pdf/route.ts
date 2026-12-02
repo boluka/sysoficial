@@ -23,7 +23,8 @@ export async function GET(request: Request) {
       include: {
         formArmamento: true,
         formAssinatura: true,
-        formTrocaHe: true,
+        formTrocas: true,
+        formHe: true,
         formSigo: true,
         formSaidaPresos: true,
         formRotinaDiaria: true,

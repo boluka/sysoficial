@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import InputComponentForm from "../input/InputComponentForm";
 import TextAreaComponent from "../textarea/TextAreaComponent";
 import FormDefault from "./FormDefault";
 import styles from "./styles-forms.module.css";
@@ -37,9 +36,9 @@ export default function FormRotinaDiaria({
   }, [generateData]);
 
   useEffect(() => {
-    const c = cacheData?.payload;
-    if (c) {
-      const { rotina, pavilhao_um, pavilhao_dois, alimentacao } = c;
+
+    if (cacheData && cacheData.payload) {
+      const { rotina, pavilhao_um, pavilhao_dois, alimentacao } = cacheData.payload;
       setRotina(rotina ?? "");
       setPavilhaUm(pavilhao_um ?? "");
       setPavilhaoDois(pavilhao_dois ?? "");
