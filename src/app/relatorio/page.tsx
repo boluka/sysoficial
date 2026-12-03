@@ -54,7 +54,7 @@ const ReportContent = () => {
     // <PDFViewer style={{ width: "100%", height: "100vh" }}>
     //   <Report payload={data.payload} />
     // </PDFViewer>
-    <CustomPDFViewer payload={data.payload}/>
+    <CustomPDFViewer payload={data.payload} date={date || '00/00/00'}/>
   );
 };
 export default function Page() {

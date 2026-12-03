@@ -4,13 +4,13 @@ import { usePDF } from "@react-pdf/renderer";
 import Report from "./Report";
 import { ReportPayload } from "@/app/types/form";
 
-export default function LivePDFViewer({ payload }: ReportPayload) {
+export default function LivePDFViewer({ payload, date}: ReportPayload & {date: string}) {
   const [instance, updateInstance] = usePDF({
-    document: <Report payload={payload} />,
+    document: <Report payload={payload} date={date} />,
   });
 
   useEffect(() => {
-    updateInstance(<Report payload={payload} />);
+    updateInstance(<Report payload={payload} date={date} />);
   }, [payload, updateInstance]);
 
   if (instance.loading) return <p>Gerando PDF...</p>;

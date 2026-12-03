@@ -1,81 +1,28 @@
 import { ReportPayload } from "@/app/types/form";
-import {
-  Page,
-  Text,
-  View,
-  Document,
-  StyleSheet,
-  Image,
-} from "@react-pdf/renderer";
-import { useRef } from "react";
+import { Page, Text, View, Document, Image } from "@react-pdf/renderer";
+import { colors, styles } from "./Styles";
+import RelatorioOcorrencias from "./sections/RelatorioOcorrencias";
+import Recebimento from "./sections/Recebimento";
 // Create styles
-const styles = StyleSheet.create({
-  page: {
-    paddingHorizontal: 32,
-    paddingTop: 10,
-    fontSize: 11,
-    lineHeight: 1.6,
-    color: "#3f3f46",
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    borderBottomWidth: 1,
-    borderBottomColor: "#e4e4e7",
-  },
-  title: {
-    fontSize: 26,
-    color: "#18181b",
-    marginTop: 40,
-    paddingBottom: 16,
-    borderBottomWidth: 3,
-    borderBottomColor: "#e0301e",
-  },
-  paragraph: {
-    marginTop: 20,
-  },
-  logoContainer: {
-    width: 120,
-    height: 80,
-    flexDirection: "row",
-    alignItems: "flex-end",
-    justifyContent: "flex-end",
-  },
-  logoImage: {
-    width: "100%",
-    height: "100%",
-    objectFit: "contain",
-  },
-  logoImageE: {
-    alignSelf: 'center',
-    width: "85%",
-    height: "85%",
-    objectFit: "contain",
-  },
-  textReport: {
-    fontSize: 11,
-    lineHeight: 0,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    paddingVertical: 3,
-    marginTop: 5,
-    backgroundColor: "#6B6B6B",
-    textAlign: "center",
-    fontWeight: "bold",
-    color: "#ffffff",
-  },
-});
-
 const LogoPoliciaPenal = () => {
-  return <Image src={{ uri: "/policia_penal.jpg" }} style={styles.logoImageE} />;
+  return (
+    <Image
+      src={{ uri: "/policia_penal.jpg" }}
+      style={styles.logoImagemPoliciaPenal}
+    />
+  );
 };
 const LogoGovMS = () => {
-  return <Image src={{ uri: "/governo_ms.png" }} style={styles.logoImage} />;
+  return (
+    <Image src={{ uri: "/governo_ms.png" }} style={styles.logoImagemGovMS} />
+  );
 };
 
 export const REPORT_VERSION = Date.now();
-export default function Report({ payload }: ReportPayload) {
+export default function Report({
+  payload,
+  date,
+}: ReportPayload & { date: string }) {
   return (
     <Document>
       <Page size="A4" style={styles.page}>
@@ -94,11 +41,128 @@ export default function Report({ payload }: ReportPayload) {
           </View>
           <View style={styles.logoContainer}> {<LogoGovMS />}</View>
         </View>
-        <View>
-          <Text style={styles.textReport}>
-            RELATÓRIO DAS OCORRÊNCIA:{" "}
-            {payload.formRecebimento?.plantao.toUpperCase()}
-          </Text>
+        <RelatorioOcorrencias date={date} form={payload.formRecebimento} />
+        {/* View Recebimento */}
+        {/* <Recebimento form={payload.formRecebimento}/> */}
+        <View style={styles.box}>
+          <Text style={styles.titulo}>RECEBIMENTO:</Text>
+          <View style={{ color: "black", padding: 5 }}>
+            <Text style={{ textIndent: 5, textAlign: "left" }}>
+              Eu,{" "}
+              <Text style={{ fontWeight: "bold" }}>
+                {payload.formRecebimento?.chefeReceb}
+              </Text>{" "}
+              recebi os serviços do Instituto Penal de Campo Grande/MS, do Chefe
+              de Equipe{" "}
+              <Text style={{ fontWeight: "bold" }}>
+                {payload.formRecebimento?.chefeEntrega}
+              </Text>
+              , <Text>{payload.formRecebimento?.chefeAuxiliar}, com: </Text>
+            </Text>
+            <View
+              style={{
+                backgroundColor: colors.colorSecondary,
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                border: "1px solid black",
+                lineHeight: 0,
+                gap: 4,
+              }}
+            >
+              <Text
+                style={{
+                  flex: 1,
+                  borderRight: "1px solid black",
+                  fontWeight: "bold",
+                  padding: 2
+                }}
+              >
+                Efetivo Carcerário:
+              </Text>
+              <Text style={{ flex: 1, fontWeight: "bold", padding: 2 }}>
+                {payload.formRecebimento?.efetivoCarc }
+              </Text>
+            </View>
+            <View
+              style={{
+                backgroundColor: colors.colorSecondary,
+                flexDirection: "row",
+                justifyContent: "space-between",
+                borderBottom: "1px solid black",
+                borderLeft: "1px solid black",
+                borderRight: "1px solid black",
+                lineHeight: 0,
+                gap: 4,
+              }}
+            >
+              <Text
+                style={{
+                  flex: 1,
+                  borderRight: "1px solid black",
+                  fontWeight: "bold",
+                  padding: 2
+                }}
+              >
+               Trânsito:
+              </Text>
+              <Text style={{ flex: 1, fontWeight: "bold", padding: 2 }}>
+                {payload.formRecebimento?.transitoCarc }
+              </Text>
+            </View>
+            <View
+              style={{
+                backgroundColor: colors.colorSecondary,
+                flexDirection: "row",
+                justifyContent: "space-between",
+                borderBottom: "1px solid black",
+                borderLeft: "1px solid black",
+                borderRight: "1px solid black",
+                lineHeight: 0,
+                gap: 4,
+              }}
+            >
+              <Text
+                style={{
+                  flex: 1,
+                  borderRight: "1px solid black",
+                  fontWeight: "bold",
+                  padding: 2
+                }}
+              >
+                Material Carga:
+              </Text>
+              <Text style={{ flex: 1, fontWeight: "bold", fontSize: 9,  padding: 2 }}>
+                {payload.formRecebimento?.mat_carga }
+              </Text>
+            </View>
+            <View
+              style={{
+                backgroundColor: colors.colorSecondary,
+                flexDirection: "row",
+                justifyContent: "space-between",
+                borderBottom: "1px solid black",
+                borderLeft: "1px solid black",
+                borderRight: "1px solid black",
+                lineHeight: 0,
+                gap: 4,
+              }}
+            >
+              <Text
+                style={{
+                  flex: 1,
+                  borderRight: "1px solid black",
+                  fontWeight: "bold",
+                  padding: 2
+                }}
+              >
+                Material Bélico:
+              </Text>
+              <Text style={{ flex: 1, fontWeight: "bold", fontSize: 9,  padding: 2 }}>
+                {payload.formRecebimento?.mat_belico }
+              </Text>
+            </View>
+          </View>
         </View>
       </Page>
     </Document>
