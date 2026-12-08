@@ -1,15 +1,13 @@
 import { StyleSheet } from "@react-pdf/renderer";
 
 export const colors = {
- colorPrimary: '#6B6B6B',
- colorSecondary: '#D9D9D9'
-}
-
+  colorPrimary: "#6B6B6B",
+  colorSecondary: "#D9D9D9",
+};
 
 export const styles = StyleSheet.create({
-
   page: {
-    fontFamily:['Helvetica', 'Courier'],
+    fontFamily: ["Helvetica", "Courier"],
     paddingHorizontal: 32,
     paddingTop: 10,
     fontSize: 11,
@@ -35,7 +33,7 @@ export const styles = StyleSheet.create({
     objectFit: "contain",
   },
   logoImagemPoliciaPenal: {
-    alignSelf: 'center',
+    alignSelf: "center",
     width: "85%",
     height: "85%",
     objectFit: "contain",
@@ -51,6 +49,33 @@ export const styles = StyleSheet.create({
   },
   box: {
     margin: 5,
-    border: '1 solid black',
+    border: "1 solid black",
+  },
+  tabela: {
+    alignSelf: 'flex-start',
+    fontSize: 10,
+    borderLeft: '1px solid black',
+    borderTop: '1px solid black',
+    borderBottom: '1px solid black'
+  },
+  coluna: {
+    width: 120,
+    padding: 2,
+    borderRight: '1px solid black',
+    textAlign: 'center'
+  },
+  linhaOdd: {
+    backgroundColor: colors.colorSecondary
+  },
+  linha: {
+    lineHeight: 0,
+    flexDirection: "row",
+  },
+  linhaCabecalho: {
+    fontWeight: 'bold',
+    flexDirection: "row",
+    alignItems: 'center',
+    lineHeight: 0,
+    backgroundColor: colors.colorSecondary,
   }
 });
