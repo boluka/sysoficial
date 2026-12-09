@@ -13,12 +13,28 @@ export const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 1.6,
     color: "#3f3f46",
+    paddingBottom: 60
   },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     borderBottomWidth: 1,
     borderBottomColor: "#e4e4e7",
+  },
+  footer: {
+    position: 'absolute',
+    bottom: 20,
+    left: 30,
+    right: 30,
+    height: 30,
+    borderTopWidth: 1,
+    borderTopColor: '#cccccc',
+    paddingTop: 5,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    fontSize: 9,
+    color: '#666666',
   },
   logoContainer: {
     width: 120,

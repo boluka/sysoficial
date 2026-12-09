@@ -13,6 +13,7 @@ import Recebimento from "./sections/Recebimento";
 import Armamento from "./sections/Armamento/Armamento";
 import { InputJsonValue, JsonValue } from "@/generated/prisma/runtime/client";
 import Equipe from "./sections/Equipe";
+import Rodape from "./sections/Rodape";
 // Create styles
 const LogoPoliciaPenal = () => {
   return (
@@ -28,17 +29,11 @@ const LogoGovMS = () => {
   );
 };
 
-
 export const REPORT_VERSION = Date.now();
 export default function Report({
   payload,
   date,
 }: ReportPayload & { date: string }) {
-
-
-
-
-
   return (
     <Document>
       <Page size="A4" style={styles.page}>
@@ -57,10 +52,15 @@ export default function Report({
           </View>
           <View style={styles.logoContainer}> {<LogoGovMS />}</View>
         </View>
+
         <RelatorioOcorrencias date={date} form={payload.formRecebimento} />
         <Recebimento form={payload.formRecebimento} />
         <Armamento form={payload.formArmamento} />
-        <Equipe form={payload.formEquipe}/>
+        <Equipe form={payload.formEquipe} />
+        <View style={styles.box}>
+          <Text style={styles.titulo}>TROCAS DE SERVIÇOS:</Text>
+        </View>
+        <Rodape/>
       </Page>
     </Document>
   );
