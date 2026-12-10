@@ -191,10 +191,10 @@ export default function FormTrocas({
                     >
                       <TableCell>{e.substituto}</TableCell>
                       <TableCell>{e.substituido}</TableCell>
-                      <TableCell>{e.entrada_data}</TableCell>
                       <TableCell>{e.entrada_horario}</TableCell>
-                      <TableCell>{e.saida_data}</TableCell>
+                      <TableCell>{e.entrada_data}</TableCell>
                       <TableCell>{e.saida_horario}</TableCell>
+                      <TableCell>{e.saida_data}</TableCell>
                     </TableRow>
                   );
                 })}

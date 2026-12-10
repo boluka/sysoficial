@@ -13,10 +13,10 @@ const PDFViewer = dynamic(
     loading: () => <p>Carregando PDF...</p>,
   },
 );
-// const CustomPDFViewer = dynamic(() => import("@/app/components/report/LivePDFViewer"), {
-//   ssr:false,
-//   loading: () => <p>Carregar PDF...</p>
-// })
+const CustomPDFViewer = dynamic(() => import("@/app/components/report/LivePDFViewer"), {
+  ssr:false,
+  loading: () => <p>Carregar PDF...</p>
+})
 const ReportContent = () => {
   const { fetchDataReport } = useReportExport();
   const [data, setData] = useState<ReportPayload>();
@@ -33,12 +33,13 @@ const ReportContent = () => {
       try {
         const dataReport = await fetchDataReport(date);
         if (dataReport.sucess) {
-          const {formAssinatura, formRecebimento, formArmamento, formEquipe} = dataReport.payload
+          const {formRecebimento, formArmamento, formEquipe, formTrocas} = dataReport.payload
           setData({
             payload: {
               formRecebimento,
               formArmamento,
-              formEquipe
+              formEquipe,
+              formTrocas
             },
           });
         }
@@ -53,10 +54,10 @@ const ReportContent = () => {
   if (!data) return <p>Nenhum dado encontrado para a data informada.</p>;
 
   return (
-    <PDFViewer style={{ width: "100%", height: "100vh" }}>
-      <Report payload={data.payload} date={date || '00/00/00'} />
-    </PDFViewer>
-    // <CustomPDFViewer payload={data.payload} date={date || '00/00/00'}/>
+    // <PDFViewer style={{ width: "100%", height: "100vh" }}>
+    //   <Report payload={data.payload} date={date || '00/00/00'} />
+    // </PDFViewer>
+    <CustomPDFViewer payload={data.payload} date={date || '00/00/00'}/>
   );
 };
 export default function Page() {

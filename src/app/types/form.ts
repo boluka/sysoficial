@@ -17,6 +17,7 @@ import {
   FormSaidaPresos,
   FormSigo,
   FormHe,
+  FormTrocas,
 } from "@/generated/prisma";
 import { InputJsonValue, JsonValue } from "@/generated/prisma/runtime/client";
 
@@ -42,7 +43,8 @@ export interface ReportPayload {
     formRecebimento?: FormRecebimento;
     formArmamento?: FormArmamento;
     formEquipe?: FormEquipe;
-    formTrocaHe?: FormHe;
+    formTrocas: FormTrocas
+    formHe?: FormHe;
     formExpediente?: FormExpediente;
     formRevezamento?: FormRevezamento;
     formRotinaDiaria?: FormRotinaDiaria;
