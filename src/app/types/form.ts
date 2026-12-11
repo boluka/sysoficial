@@ -48,7 +48,7 @@ export interface ReportPayload {
     formExpediente?: FormExpediente;
     formRevezamento?: FormRevezamento;
     formRotinaDiaria?: FormRotinaDiaria;
-    formEntradaSaida?: FormEntradaPresos;
+    formEntradaPresos?: FormEntradaPresos;
     formSaidaPresos?: FormSaidaPresos;
     formMudancaCelaOperacional?: FormMudancaCelaOperacional;
     formPedidoSeguro?: FormPedidoSeguro;

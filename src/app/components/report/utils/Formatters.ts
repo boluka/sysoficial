@@ -21,8 +21,8 @@ export const setCaixaAlta = (str: string | undefined) => {
   }
   return "";
 };
-export const verificarValorString = (str: string): string =>{
-  if(str.length > 0){
+export const verificarValorString = (str: string | null): string =>{
+  if(str && str.length > 0){
     return str
   }
   return "N/C"

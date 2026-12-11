@@ -38,7 +38,7 @@ export default function Trocas({ form }: { form?: FormTrocas }) {
           <Text style={styles.coluna}>Horário de Entrada</Text>
           <Text style={styles.coluna}>Data de Entrada</Text>
           <Text style={styles.coluna}>Horário de Saída</Text>
-          <Text style={[styles.coluna, {borderRight:0}]}>Data de Entrada</Text>
+          <Text style={[styles.coluna, {borderRight:0}]}>Data de Saída</Text>
         </View>
         {arr.map((el: any, index: number) => (
           <View

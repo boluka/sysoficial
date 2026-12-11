@@ -37,7 +37,7 @@ export async function GET(request: Request) {
         formEscoltaPresos: true,
         formEscoltaNaoRealizada: true,
         formEquipe: true,
-        formEntradaSaida: true,
+        formEntradaPresos: true,
         formEncerramento: true,
         formDadosFinais: true,
       },

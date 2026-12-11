@@ -17,8 +17,14 @@ import Rodape from "./sections/Rodape";
 import Trocas from "./sections/Trocas";
 import He from "./sections/He";
 import Expediente from "./sections/Expediente";
-import { converterDataBr, converterDataBrLongo, verificarValorString } from "./utils/Formatters";
+import {
+  converterDataBr,
+  converterDataBrLongo,
+  verificarValorString,
+} from "./utils/Formatters";
 import Revezamento from "./sections/Revezamento";
+import Rotina from "./sections/Rotina";
+import EntradaPresos from "./sections/EntradaPresos";
 // Create styles
 const LogoPoliciaPenal = () => {
   return (
@@ -39,12 +45,10 @@ export default function Report({
   payload,
   date,
 }: ReportPayload & { date: string }) {
-
-  let primeiro_turno: {}
-  if(payload.formRevezamento?.primeiro_turno){
-    primeiro_turno = JSON.parse(payload.formRevezamento.primeiro_turno.toString());
+  let arr = [];
+  if (payload.formEntradaPresos?.presos) {
+    arr = JSON.parse(payload.formEntradaPresos.presos.toString());
   }
-
 
   return (
     <Document>
@@ -72,7 +76,9 @@ export default function Report({
         <Trocas form={payload.formTrocas} />
         <He form={payload.formHe} />
         <Expediente form={payload.formExpediente} />
-        <Revezamento form={payload.formRevezamento}/>
+        <Revezamento form={payload.formRevezamento} />
+        <Rotina form={payload.formRotinaDiaria} />
+        <EntradaPresos form={payload.formEntradaPresos}/>
         <Rodape />
       </Page>
     </Document>
