@@ -4,8 +4,8 @@ import { styles } from "../Styles";
 
 const cabecalho = () => {
      return (
-      <View style={styles.box}>
-        <Text style={styles.titulo}>
+      <View style={styles.box} wrap={false}>
+        <Text style={styles.titulo} >
           TROCAS DE SERVIÇOS:
         </Text>
       </View>
@@ -28,7 +28,7 @@ export default function Trocas({ form }: { form?: FormTrocas }) {
 
   return (
     <View style={styles.box}>
-      <Text style={[styles.titulo, { marginBottom: 3 }]}>
+      <Text style={[styles.titulo]} wrap={false}>
         TROCAS DE SERVIÇOS:
       </Text>
       <View>
@@ -38,7 +38,7 @@ export default function Trocas({ form }: { form?: FormTrocas }) {
           <Text style={styles.coluna}>Horário de Entrada</Text>
           <Text style={styles.coluna}>Data de Entrada</Text>
           <Text style={styles.coluna}>Horário de Saída</Text>
-          <Text style={styles.coluna}>Data de Entrada</Text>
+          <Text style={[styles.coluna, {borderRight:0}]}>Data de Entrada</Text>
         </View>
         {arr.map((el: any, index: number) => (
           <View
@@ -54,7 +54,7 @@ export default function Trocas({ form }: { form?: FormTrocas }) {
             <Text style={styles.coluna}>{el.entrada_horario}</Text>
             <Text style={styles.coluna}>{el.entrada_data}</Text>
             <Text style={styles.coluna}>{el.saida_horario}</Text>
-            <Text style={styles.coluna}>{el.saida_data}</Text>
+            <Text style={[styles.coluna, {borderRight:0}]}>{el.saida_data}</Text>
           </View>
         ))}
       </View>

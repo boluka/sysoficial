@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import { ComboboxBasic } from "../shadcn/combobox/ComboboxBasic";
 
 interface Turno {
+  portaria: string;
   horario: string;
   pavilhaoUm: string;
   pavilhaoDois: string;
@@ -21,6 +22,7 @@ interface Turno {
 }
 const gerarObjTurnoVazio = (): Turno => {
   return {
+    portaria: "",
     horario: "",
     pavilhaoUm: "",
     pavilhaoDois: "",
@@ -54,7 +56,9 @@ export default function FormRevezamento({
         terceiro_turno: JSON.stringify(terceiroTurno),
         quarto_turno: JSON.stringify(quartoTurno),
       });
-      if(readyData){readyData(true);}
+      if (readyData) {
+        readyData(true);
+      }
     }
   });
 
@@ -107,6 +111,17 @@ export default function FormRevezamento({
                 );
               })}
             </SelectComponent>
+          </div>
+          <div className="flex gap-2 items-center">
+            <p className="whitespace-nowrap">Portaria:</p>
+            <ComboboxBasic
+              items={person ?? []}
+              onChange={(e) => {
+                const str = e ?? "";
+                setPrimeiroTurno((prev) => ({ ...prev, portaria: str }));
+              }}
+              value={primeiroTurno.portaria}
+            />
           </div>
           <div className="flex gap-2 items-center">
             <p className="whitespace-nowrap">Pavilhão I:</p>
@@ -170,6 +185,7 @@ export default function FormRevezamento({
         </fieldset>
         <fieldset className="flex flex-col row-start-2 gap-3 border border-amarelo-claro rounded-[5px] p-2">
           <legend className=" text-amarelo-claro text-center">2º TURNO:</legend>
+          
           <div className="flex gap-2 items-center">
             <p className="whitespace-nowrap">Horário:</p>
             <SelectComponent
@@ -194,6 +210,17 @@ export default function FormRevezamento({
                 );
               })}
             </SelectComponent>
+          </div>
+          <div className="flex gap-2 items-center">
+            <p className="whitespace-nowrap">Portaria:</p>
+            <ComboboxBasic
+              items={person ?? []}
+              onChange={(e) => {
+                const str = e ?? "";
+                setSegundoTurno((prev) => ({ ...prev, portaria: str }));
+              }}
+              value={segundoTurno.portaria}
+            />
           </div>
           <div className="flex gap-2 items-center">
             <p className="whitespace-nowrap">Pavilhão I:</p>
@@ -257,6 +284,7 @@ export default function FormRevezamento({
         </fieldset>
         <fieldset className="flex flex-col  gap-3 border border-amarelo-claro rounded-[5px] p-2">
           <legend className=" text-amarelo-claro text-center">3º TURNO:</legend>
+          
           <div className="flex gap-2 items-center">
             <p className="whitespace-nowrap">Horário:</p>
             <SelectComponent
@@ -281,6 +309,17 @@ export default function FormRevezamento({
                 );
               })}
             </SelectComponent>
+          </div>
+          <div className="flex gap-2 items-center">
+            <p className="whitespace-nowrap">Portaria:</p>
+            <ComboboxBasic
+              items={person ?? []}
+              onChange={(e) => {
+                const str = e ?? "";
+                setTerceiroTurno((prev) => ({ ...prev, portaria: str }));
+              }}
+              value={terceiroTurno.portaria}
+            />
           </div>
           <div className="flex gap-2 items-center">
             <p className="whitespace-nowrap">Pavilhão I:</p>
@@ -344,6 +383,7 @@ export default function FormRevezamento({
         </fieldset>
         <fieldset className="flex flex-col row-start-2 gap-3 border border-amarelo-claro rounded-[5px] p-2">
           <legend className=" text-amarelo-claro text-center">4º TURNO:</legend>
+          
           <div className="flex gap-2 items-center">
             <p className="whitespace-nowrap">Horário:</p>
             <SelectComponent
@@ -368,6 +408,17 @@ export default function FormRevezamento({
                 );
               })}
             </SelectComponent>
+          </div>
+          <div className="flex gap-2 items-center">
+            <p className="whitespace-nowrap">Portaria:</p>
+            <ComboboxBasic
+              items={person ?? []}
+              onChange={(e) => {
+                const str = e ?? "";
+                setQuartoTurno((prev) => ({ ...prev, portaria: str }));
+              }}
+              value={quartoTurno.portaria}
+            />
           </div>
           <div className="flex gap-2 items-center">
             <p className="whitespace-nowrap">Pavilhão I:</p>

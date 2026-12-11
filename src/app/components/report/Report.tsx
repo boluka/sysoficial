@@ -15,6 +15,10 @@ import { InputJsonValue, JsonValue } from "@/generated/prisma/runtime/client";
 import Equipe from "./sections/Equipe";
 import Rodape from "./sections/Rodape";
 import Trocas from "./sections/Trocas";
+import He from "./sections/He";
+import Expediente from "./sections/Expediente";
+import { converterDataBr, converterDataBrLongo, verificarValorString } from "./utils/Formatters";
+import Revezamento from "./sections/Revezamento";
 // Create styles
 const LogoPoliciaPenal = () => {
   return (
@@ -35,6 +39,13 @@ export default function Report({
   payload,
   date,
 }: ReportPayload & { date: string }) {
+
+  let primeiro_turno: {}
+  if(payload.formRevezamento?.primeiro_turno){
+    primeiro_turno = JSON.parse(payload.formRevezamento.primeiro_turno.toString());
+  }
+
+
   return (
     <Document>
       <Page size="A4" style={styles.page}>
@@ -58,11 +69,11 @@ export default function Report({
         <Recebimento form={payload.formRecebimento} />
         <Armamento form={payload.formArmamento} />
         <Equipe form={payload.formEquipe} />
-        <Trocas form={payload.formTrocas}></Trocas>
+        <Trocas form={payload.formTrocas} />
+        <He form={payload.formHe} />
+        <Expediente form={payload.formExpediente} />
+        <Revezamento form={payload.formRevezamento}/>
         <Rodape />
-        <View style={styles.box}>
-          <Text style={styles.titulo}>HORA EXTRA:</Text>
-        </View>
       </Page>
     </Document>
   );

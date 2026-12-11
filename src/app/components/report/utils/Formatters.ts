@@ -1,8 +1,9 @@
-export const converterDataBr = (date: string, dias?: number) => {
+export const converterDataBrLongo = (date: string, dias?: number) => {
   const data = new Date(date);
   if(dias){
     data.setDate(data.getDate() + dias);
   }
+
   return data.toLocaleDateString("pt-BR", {
     timeZone: "UTC",
     weekday: "long",
@@ -11,9 +12,18 @@ export const converterDataBr = (date: string, dias?: number) => {
     year: "numeric",
   });
 };
+export const converterDataBr = (date: string) => {
+  return new Date(date).toLocaleDateString('pt-BR');
+}
 export const setCaixaAlta = (str: string | undefined) => {
   if (str != undefined) {
     return str.toUpperCase();
   }
   return "";
 };
+export const verificarValorString = (str: string): string =>{
+  if(str.length > 0){
+    return str
+  }
+  return "N/C"
+}
