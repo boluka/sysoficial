@@ -25,6 +25,15 @@ import {
 import Revezamento from "./sections/Revezamento";
 import Rotina from "./sections/Rotina";
 import EntradaPresos from "./sections/EntradaPresos";
+import SaidaPresos from "./sections/SaidaPresos";
+import MudancaCela from "./sections/MudancaCela";
+import PedidoSeguro from "./sections/PedidoSeguro";
+import EscoltaPresos from "./sections/EscoltaPresos";
+import EscoltaNaoRealizada from "./sections/EscoltaNaoRealizada";
+import Sigo from "./sections/SIGO";
+import InclusaoRetorno from "./sections/InclusaoRetorno";
+import DadosFinais from "./sections/DadosFinais";
+import Encerramento from "./sections/Encerramento";
 // Create styles
 const LogoPoliciaPenal = () => {
   return (
@@ -45,10 +54,7 @@ export default function Report({
   payload,
   date,
 }: ReportPayload & { date: string }) {
-  let arr = [];
-  if (payload.formEntradaPresos?.presos) {
-    arr = JSON.parse(payload.formEntradaPresos.presos.toString());
-  }
+  let form = payload.formEncerramento
 
   return (
     <Document>
@@ -78,7 +84,17 @@ export default function Report({
         <Expediente form={payload.formExpediente} />
         <Revezamento form={payload.formRevezamento} />
         <Rotina form={payload.formRotinaDiaria} />
-        <EntradaPresos form={payload.formEntradaPresos}/>
+        <EntradaPresos form={payload.formEntradaPresos} />
+        <SaidaPresos form={payload.formSaidaPresos} />
+        <MudancaCela form={payload.formMudancaCelaOperacional} />
+        <PedidoSeguro form={payload.formPedidoSeguro} />
+        <EscoltaPresos form={payload.formEscoltaPresos} />
+        <EscoltaNaoRealizada form={payload.formEscoltaNaoRealizada} />
+        <Sigo form={payload.formSigo}/>
+        <InclusaoRetorno form={payload.formInclusaoRetorno}/>
+        <DadosFinais form={payload.formDadosFinais}/>
+        <Encerramento form={payload.formEncerramento}/>
+        
         <Rodape />
       </Page>
     </Document>

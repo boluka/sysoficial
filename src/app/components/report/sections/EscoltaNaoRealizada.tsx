@@ -1,0 +1,52 @@
+import { FormEscoltaNaoRealizada } from "@/generated/prisma";
+import { View, Text } from "@react-pdf/renderer";
+import { styles } from "../Styles";
+import { verificarValorString } from "../utils/Formatters";
+
+const Cabecalho = () => {
+    return (<View style={styles.box}><Text style={styles.titulo}>ESCOLTAS DE PRESOS NÃO REALIZADAS:</Text></View>)
+}
+
+export default function EscoltaNaoRealizada({form}: {form?: FormEscoltaNaoRealizada}) {
+
+    if(!form){
+        return <Cabecalho/>
+    }
+    let arr: [] = []
+    try {
+        if(form.presos){
+            arr = JSON.parse(form.presos.toString())
+        }
+    } catch (error) {
+        return <Cabecalho/>
+    }
+    if(!Array.isArray(arr) || arr.length === 0){
+        return <Cabecalho/>
+    }
+
+    return (
+        <View style={styles.box}>
+          <Text style={styles.titulo}>ESCOLTAS DE PRESOS NÃO REALIZADAS:</Text>
+          <View>
+            <View style={[styles.linhaCabecalho, { fontSize: 9 }]}>
+              <Text style={[styles.coluna, { flex: 1 }]}>Nome</Text>
+              <Text style={[styles.coluna, { flex: 1, borderRight: 0 }]}>Documento</Text>
+
+            </View>
+            {arr.map((el: any, index: number) => (
+              <View
+                key={index}
+                style={[
+                  styles.linha,
+                  index % 2 !== 0 ? styles.linhaOdd : {},
+                  { fontSize: 9 },
+                ]}
+              >
+                <Text style={[styles.coluna, { flex: 1 }]}>{verificarValorString(el.nome)}</Text>
+                <Text style={[styles.coluna, { flex: 1,borderRight:0 }]}>{verificarValorString(el.documento)}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+    )
+}

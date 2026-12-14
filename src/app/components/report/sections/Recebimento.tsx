@@ -1,9 +1,17 @@
 import { FormRecebimento } from "@/generated/prisma";
 import { View, Text } from "@react-pdf/renderer";
 import { colors, styles } from "../Styles";
+import { verificarValorString } from "../utils/Formatters";
 
+const Cabecalho = () => {
+  return (<View style={styles.box}><Text style={styles.titulo}>RECEBIMENTO:</Text></View>)
+}
 
 export default function Recebimento({form}: {form?: FormRecebimento}) {
+
+  if(!form){
+    return <Cabecalho/>
+  }
 
     return (
       <View style={styles.box}>
@@ -12,14 +20,14 @@ export default function Recebimento({form}: {form?: FormRecebimento}) {
             <Text style={{ textIndent: 5, textAlign: "left" }}>
               Eu,{" "}
               <Text style={{ fontWeight: "bold" }}>
-                {form?.chefeReceb}
+                {verificarValorString(form.chefeReceb)}
               </Text>{" "}
               recebi os serviços do Instituto Penal de Campo Grande/MS, do Chefe
               de Equipe{" "}
               <Text style={{ fontWeight: "bold" }}>
-                {form?.chefeEntrega}
+                {verificarValorString(form.chefeEntrega)}
               </Text>
-              , <Text>{form?.chefeAuxiliar}, com: </Text>
+              , <Text>{verificarValorString(form.chefeAuxiliar)}, com: </Text>
             </Text>
             <View
               style={{
@@ -43,7 +51,7 @@ export default function Recebimento({form}: {form?: FormRecebimento}) {
                 Efetivo Carcerário:
               </Text>
               <Text style={{ flex: 1, fontWeight: "bold", padding: 2 }}>
-                {form?.efetivoCarc }
+                {verificarValorString(form.efetivoCarc.toString())}
               </Text>
             </View>
             <View
@@ -121,7 +129,7 @@ export default function Recebimento({form}: {form?: FormRecebimento}) {
                 Material Bélico:
               </Text>
               <Text style={{ flex: 1, fontWeight: "bold", fontSize: 9,  padding: 2 }}>
-                {form?.mat_belico }
+                {verificarValorString(form.mat_belico.toString() )}
               </Text>
             </View>
           </View>

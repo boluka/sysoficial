@@ -79,6 +79,7 @@ export const styles = StyleSheet.create({
     padding: 2,
     borderRight: '1px solid black',
     textAlign: 'center'
+
   },
   linhaOdd: {
     backgroundColor: colors.colorSecondary
