@@ -34,7 +34,7 @@ const ReportContent = () => {
         const dataReport = await fetchDataReport(date);
         if (dataReport.sucess) {
           const {formRecebimento, formArmamento, formEquipe, formTrocas, formHe, formExpediente, formRevezamento, formRotinaDiaria, formEntradaPresos, formSaidaPresos,formMudancaCelaOperacional
-          ,formPedidoSeguro, formEscoltaPresos, formEscoltaNaoRealizada, formSigo, formInclusaoRetorno, formDadosFinais, formEncerramento
+          ,formPedidoSeguro, formEscoltaPresos, formEscoltaNaoRealizada, formSigo, formInclusaoRetorno, formDadosFinais, formEncerramento,formAssinatura
           } = dataReport.payload
           setData({
             payload: {
@@ -55,7 +55,8 @@ const ReportContent = () => {
               formSigo,
               formInclusaoRetorno,
               formDadosFinais,
-              formEncerramento
+              formEncerramento,
+              formAssinatura
             },
           });
         }

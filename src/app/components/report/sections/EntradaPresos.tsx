@@ -3,7 +3,7 @@ import { View, Text } from "@react-pdf/renderer";
 import { styles } from "../Styles";
 
 const Cabecalho = () => {
-    return (<View style={styles.box}><Text style={styles.box}>ENTRADA DE PRESOS:</Text></View>)
+    return (<View style={styles.box}><Text style={styles.titulo}>ENTRADA DE PRESOS:</Text></View>)
 }
 
 export default function EntradaPresos({ form }: { form?: FormEntradaPresos }) {

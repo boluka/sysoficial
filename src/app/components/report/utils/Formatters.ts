@@ -13,7 +13,7 @@ export const converterDataBrLongo = (date: string, dias?: number) => {
   });
 };
 export const converterDataBr = (date: string) => {
-  return new Date(date).toLocaleDateString('pt-BR');
+  return new Date(date).toLocaleDateString('pt-BR', {timeZone: 'UTC'});
 }
 export const setCaixaAlta = (str: string | undefined) => {
   if (str != undefined) {

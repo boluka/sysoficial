@@ -10,7 +10,7 @@ import {
 import { colors, styles } from "./Styles";
 import RelatorioOcorrencias from "./sections/RelatorioOcorrencias";
 import Recebimento from "./sections/Recebimento";
-import Armamento from "./sections/Armamento/Armamento";
+import Armamento from "./sections/Armamento";
 import { InputJsonValue, JsonValue } from "@/generated/prisma/runtime/client";
 import Equipe from "./sections/Equipe";
 import Rodape from "./sections/Rodape";
@@ -34,6 +34,7 @@ import Sigo from "./sections/SIGO";
 import InclusaoRetorno from "./sections/InclusaoRetorno";
 import DadosFinais from "./sections/DadosFinais";
 import Encerramento from "./sections/Encerramento";
+import Assinatura from "./sections/Assinatura";
 // Create styles
 const LogoPoliciaPenal = () => {
   return (
@@ -54,7 +55,7 @@ export default function Report({
   payload,
   date,
 }: ReportPayload & { date: string }) {
-  let form = payload.formEncerramento
+  let form = payload.formEncerramento;
 
   return (
     <Document>
@@ -90,11 +91,11 @@ export default function Report({
         <PedidoSeguro form={payload.formPedidoSeguro} />
         <EscoltaPresos form={payload.formEscoltaPresos} />
         <EscoltaNaoRealizada form={payload.formEscoltaNaoRealizada} />
-        <Sigo form={payload.formSigo}/>
-        <InclusaoRetorno form={payload.formInclusaoRetorno}/>
-        <DadosFinais form={payload.formDadosFinais}/>
-        <Encerramento form={payload.formEncerramento}/>
-        
+        <Sigo form={payload.formSigo} />
+        <InclusaoRetorno form={payload.formInclusaoRetorno} />
+        <DadosFinais form={payload.formDadosFinais} />
+        <Encerramento form={payload.formEncerramento} />
+        <Assinatura form={payload.formAssinatura}/>
         <Rodape />
       </Page>
     </Document>

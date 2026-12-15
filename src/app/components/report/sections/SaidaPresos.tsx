@@ -4,7 +4,7 @@ import { styles } from "../Styles";
 import { verificarValorString } from "../utils/Formatters";
 
 const Cabecalho = () => {
-    return (<View style={styles.box}><Text style={styles.box}>SAÍDA DE PRESOS:</Text></View>)
+    return (<View style={styles.box}><Text style={styles.titulo}>SAÍDA DE PRESOS:</Text></View>)
 }
 
 export default function SaidaPresos({ form }: { form?: FormSaidaPresos }) {
