@@ -1,23 +1,25 @@
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { jwtVerify } from "jose";
 import Forms from "./Forms";
+import { buscarDatas } from "./serverServices";
+
+
 
 export default async function RelatorioPage() {
   const cookieStore = await cookies();
   const token = cookieStore.get("auth_token")?.value;
 
   let nickname = "Servidor";
-
+  const date = new Date();
+  const data = await buscarDatas(date.getMonth() + 1, date.getFullYear());
   if (token) {
     try {
       const secret = new TextEncoder().encode(process.env.JWT_SECRET);
       const { payload } = await jwtVerify(token, secret);
-      console.log(payload)
       nickname = payload.name as string;
-    } catch(error) {
-      console.log(error)
-    } 
+    } catch (error) {
+      console.log(error);
+    }
   }
-  return <Forms initialNickname={nickname} />;
+  return <Forms initialNickname={nickname} datas={data} />;
 }

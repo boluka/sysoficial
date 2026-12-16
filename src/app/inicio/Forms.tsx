@@ -41,13 +41,14 @@ import DialogInfo, { dialogMsg } from "../components/dialog/DialogInfo";
 import DialogDate from "../components/dialog/DialogDate";
 import DialogSave from "../components/dialog/DialogSave";
 import { MenuBar } from "../components/shadcn/menubar/MenuBar";
-import { fetchHorarios, fetchPerson } from "./services";
+import { fetchHorarios, fetchPerson } from "./clientServices";
 import { useFetchData } from "@/hooks/useFetchData";
 import { useSaveData } from "@/hooks/useSaveData";
 import { SucessAuth } from "../types/auth";
 import { Hours, Person } from "@/generated/prisma";
 import { useReportTab } from "@/hooks/useReportTab";
 import FormHe from "../components/forms/FormHe";
+import DialogGeneratePDF from "../components/dialog/DialogGeneratePDF";
 
 interface FormConfigItem {
   label: string;
@@ -165,8 +166,10 @@ const formatarDataBr = (data: Date): string => {
 
 export default function Initial({
   initialNickname,
+  datas
 }: {
-  initialNickname: string;
+  initialNickname: string,
+  datas: {data:string, id:string}[] | null
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -177,6 +180,7 @@ export default function Initial({
   const dateCurrent = useRef<string | null>(null);
   const formPayloadRef = useRef({}); // Substitui mutação direta em itemActive.obj
   const dateDialogRef = useRef<HTMLDialogElement>(null);
+  const pdfDialogRef = useRef<HTMLDialogElement>(null);
 
   // Estados gerais
   const [dialogInfoMsg, setDialogInfoMsg] = useState<dialogMsg>(
@@ -320,12 +324,13 @@ export default function Initial({
     if (prevTab) setActiveTab(prevTab);
   };
   const generatePDF = (e: React.MouseEvent) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (dateCalendar) {
-      params.delete("tab");
-      params.set("date", dateCalendar.toISOString().split("T")[0]);
-      router.push(`/relatorio?${params.toString()}`);
-    }
+    pdfDialogRef.current && pdfDialogRef.current.showModal();
+    // const params = new URLSearchParams(searchParams.toString());
+    // if (dateCalendar) {
+    //   params.delete("tab");
+    //   params.set("date", dateCalendar.toISOString().split("T")[0]);
+    //   router.push(`/relatorio?${params.toString()}`);
+    // }
   };
 
   // 4. Renderização dinâmica sem Switch Case
@@ -419,6 +424,7 @@ export default function Initial({
         show={showDialogAnimation}
       />
       <DialogSave ref={dialogSave} />
+      <DialogGeneratePDF ref={pdfDialogRef} datas={datas}/>
     </main>
   );
 }

@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/table";
 import { ObjArmamento } from "@/app/types/form";
 import { SucessAuth } from "@/app/types/auth";
-import { fetchGuns } from "@/app/inicio/services";
+import { fetchGuns } from "@/app/inicio/clientServices";
 import { FormProps } from "@/app/interfaces/FormProps";
 import { FormArmamento as ObjFormArmamento } from "@/generated/prisma";
 

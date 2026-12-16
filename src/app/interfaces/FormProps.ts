@@ -1,5 +1,4 @@
 import { Person } from "@/generated/prisma";
-import { ObjFormEquipe } from "../types/form";
 import { SucessAuth } from "../types/auth";
 
 export interface FormProps<T> {

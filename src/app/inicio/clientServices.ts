@@ -1,6 +1,5 @@
 import { Hours, Person } from "@/generated/prisma";
 import { SucessAuth } from "../types/auth";
-import { Dispatch, SetStateAction } from "react";
 import { ObjArmamento } from "../types/form";
 
 export default async function fetchData(
@@ -48,7 +47,6 @@ export async function fetchGuns(): Promise<ObjArmamento[] | null> {
     }
     return null;
   } catch (error) {
-
     return null;
   }
 }
@@ -66,6 +64,26 @@ export async function fetchHorarios(): Promise<Hours[] | null> {
     return null;
   } catch (error) {
     console.error("Erro ao buscar dados", error);
+    return null;
+  }
+}
+export async function fetchPDFDatas(mes: string, ano: string) {
+  const search = new URLSearchParams({
+    mes,
+    ano,
+  });
+  try {
+    const data = await fetch(`/api/auth/datas-pdf?${search.toString()}`);
+    if (!data.ok) {
+      return null;
+    }
+    const json = await data.json().catch(() => null);
+    if (json.sucess) {
+      return json.payload;
+    }
+    return null;
+  } catch (error) {
+    console.log("Erro API datas-pdf", error);
     return null;
   }
 }
