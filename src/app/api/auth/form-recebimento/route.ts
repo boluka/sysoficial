@@ -3,10 +3,10 @@ import { dialogMsg } from "@/app/components/dialog/DialogInfo";
 import { SucessAuth } from "@/app/types/auth";
 import { FormRecebimento } from "@/generated/prisma";
 import { PrismaClientKnownRequestError } from "@/generated/prisma/runtime/client";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import prismaError from "../../PrismaError";
 
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const dataParam = searchParams.get("date");
@@ -21,11 +21,18 @@ export async function GET(request: Request) {
       );
     }
     const data = dataParam.split("T")[0];
-    const relatorioDia = await prisma.relatorioDoDia.upsert({
+    const relatorioDia = await prisma.relatorioDoDia.findUnique({
       where: { data },
-      update: {},
-      create: { data },
     });
+    if(!relatorioDia){
+      return NextResponse.json(
+        {
+          sucess: false,
+          error: "Relatório do dia não encontrado" as dialogMsg,
+        } as SucessAuth,
+        { status: 404 },
+      );
+    }
     const returnData = await prisma.formRecebimento.findUnique({
       where: { relatorioId: relatorioDia.id },
     });
@@ -33,7 +40,7 @@ export async function GET(request: Request) {
       return NextResponse.json(
         {
           sucess: false,
-          error: "Relatório do dia não encontrado" as dialogMsg,
+          error: "Dados não encontrados!" as dialogMsg,
         } as SucessAuth,
         { status: 404 },
       );
@@ -65,6 +72,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+
   try {
     const body = await request.json().catch(() => null);
     if (!body || !body.date || !body.data) {

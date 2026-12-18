@@ -3,25 +3,8 @@ import { prisma } from "@/app/api/prisma-adapter";
 import { compare } from "bcrypt-ts";
 import { SignJWT } from "jose";
 import { cookies } from "next/headers";
-import { hashSync } from "bcrypt-ts";
 import * as z from "zod";
-
-   // const totalUsers = await prisma.usuario.count();
-
-    // if (totalUsers === 0) {
-    //   const hashPadrao = hashSync("sysadmin26", 10);
-    //   await prisma.usuario.create({
-    //     data: {
-    //       name: "Lucas Borgo",
-    //       user: "admin",
-    //       password: hashPadrao,
-    //       role: "ADMIN",
-    //       phone: "00000000000",
-    //     },
-    //   });
-    // }
-
-
+import { loginLimiter } from "@/app/utils/RateLimiter";
 
 const schema = z.strictObject({
   user: z.string().min(2).max(100).trim(),
@@ -30,21 +13,41 @@ const schema = z.strictObject({
 
 export async function POST(request: Request) {
   try {
+    const ip =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+      "127.0.0.1";
+
+    try {
+      await loginLimiter.consume(ip);
+    } catch (rateLimiterRes: unknown) {
+      const res = rateLimiterRes as { msBeforeNext?: number };
+      const retryAfter = Math.ceil((res.msBeforeNext ?? 60000) / 1000);
+
+      return NextResponse.json(
+        { erro: `Muitas tentativas. Tente novamente em ${retryAfter}s.` },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(retryAfter),
+          },
+        },
+      );
+    }
+
     const rawSecret = process.env.JWT_SECRET;
     if (!rawSecret || !(rawSecret.length >= 32)) {
-      throw new Error("Variável de ambiente JWT_SECRET não definida ou menor que 32 caracteres.");
+      throw new Error(
+        "Variável de ambiente JWT_SECRET não definida ou menor que 32 caracteres.",
+      );
     }
     const secret = new TextEncoder().encode(rawSecret);
- 
+
     const bodyObject = await request.json().catch(() => null);
     const parse = schema.safeParse(bodyObject);
     if (!parse.success) {
-      return NextResponse.json(
-        { erro: "Dados invalidos!" },
-        { status: 400 },
-      );
+      return NextResponse.json({ erro: "Dados invalidos!" }, { status: 400 });
     }
-    const {user, password} = parse.data
+    const { user, password } = parse.data;
 
     if (!user || !password) {
       return NextResponse.json(

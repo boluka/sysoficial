@@ -2,7 +2,7 @@
 import Image from "next/image";
 import logoAgepen from "../../public/logoagepen.png";
 import InputDeDados from "./components/inputs";
-import { UserRound, LockKeyholeOpen, RefreshCw, RotateCcw, DatabaseArrowDown, RefreshCcw, Loader2, RotateCw } from "lucide-react";
+import { UserRound, LockKeyholeOpen, RefreshCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -96,11 +96,11 @@ export default function Home() {
               change={setPassActive}
             />
           </div>
-          <div className="flex gap-2 justify-center bg-amarelo-claro p-2 w-full cursor-pointer rounded-[5px] mt-2 md:p-3 md:my-3  font-bold hover:bg-cinza-escuro hover:text-amarelo-claro hover:border hover:border-[#636363] ">
-            <button type="submit" className={`${!progress && 'w-full'} cursor-pointer`}>Login</button>
+          {/* <button type="submit" className={`${!progress && 'w-full'} cursor-pointer`}>Login</button> */}
+          <button className="flex gap-2 justify-center bg-amarelo-claro p-2 w-full cursor-pointer rounded-[5px] mt-2 md:p-3 md:my-3  font-bold hover:bg-cinza-escuro hover:text-amarelo-claro hover:border hover:border-[#636363]">
+            Login
             <RefreshCcw className={`animate-spin ${!progress && 'hidden'}`}/>
-            <input type="submit" value="" />
-          </div>
+          </button>
           <div
             ref={refErrorDiv}
             className={`text-white text-center bg-red-900 border border-red-500 rounded-[5px] p-1.5 duration-500 starting:opacity-0  ${showError.show ? " opacity-100 max-h-25" : "opacity-0 max-h-0 overflow-hidden"}`}

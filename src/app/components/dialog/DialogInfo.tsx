@@ -10,12 +10,17 @@ export type dialogMsg =
   | "Salvando dados..."
   | "Dados salvos com sucesso!"
   | "Ocorreu um erro ao salvar"
+  | "Dados não encontrados!";
 
-// 1. Configuração estática fora do componente (evita recriação na memória)
 const DIALOG_CONFIG: Record<
   dialogMsg,
   { text: string; border: string; icon: React.ReactNode }
 > = {
+  "Dados não encontrados!": {
+    text: "text-yellow-500",
+    border: "border-l-yellow-500",
+    icon: <CircleX className="w-5 h-6 text-yellow-500" />,
+  },
   "Buscando dados de hoje...": {
     text: "text-yellow-500",
     border: "border-l-yellow-500",
@@ -51,11 +56,12 @@ const DIALOG_CONFIG: Record<
     border: "border-l-[#35ff2e]",
     icon: <CircleCheck className="w-5 h-6 text-[#35ff2e]" />,
   },
-    "Dados salvos com sucesso!": {
+  "Dados salvos com sucesso!": {
     text: "text-[#35ff2e]",
     border: "border-l-[#35ff2e]",
     icon: <CircleCheck className="w-5 h-6 text-[#35ff2e]" />,
-  }
+  },
+  
 };
 
 export default function DialogInfo({
@@ -77,7 +83,11 @@ export default function DialogInfo({
     >
       <div className="flex gap-2 items-center justify-center">
         {config && config.icon}
-        <p className={`${config && config.text} text-[0.9em] transition-all duration-500`}>{mensagem}</p>
+        <p
+          className={`${config && config.text} text-[0.9em] transition-all duration-500`}
+        >
+          {mensagem}
+        </p>
       </div>
     </dialog>
   );

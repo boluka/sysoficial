@@ -2,7 +2,7 @@
 import { prisma } from "../../../prisma/prisma";
 
 
-export async function buscarDatas(mes: number, ano: number) {
+export async function getDatesAction(mes: number, ano: number) {
   const mesFormatado = String(mes).padStart(2, "0");
   try {
     const arr = await prisma.relatorioDoDia.findMany({

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "../../prisma-adapter";
 import { SucessAuth } from "@/app/types/auth";
 import {z} from "zod";
-import { buscarDatas } from "@/app/inicio/serverServices";
+import { getDatesAction } from "@/app/actions/getDates.actions";
 
 const schema = z.object({
     mes: z.coerce.number().int().min(1).max(12),
@@ -28,7 +28,7 @@ export async function GET(request: Request) {
   }
   const {mes, ano} = validate.data
   try {
-    const payload = await buscarDatas(mes, ano);
+    const payload = await getDatesAction(mes, ano);
 
     if (payload && payload.length === 0) {
       return NextResponse.json(

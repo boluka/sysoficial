@@ -325,12 +325,6 @@ export default function Initial({
   };
   const generatePDF = (e: React.MouseEvent) => {
     pdfDialogRef.current && pdfDialogRef.current.showModal();
-    // const params = new URLSearchParams(searchParams.toString());
-    // if (dateCalendar) {
-    //   params.delete("tab");
-    //   params.set("date", dateCalendar.toISOString().split("T")[0]);
-    //   router.push(`/relatorio?${params.toString()}`);
-    // }
   };
 
   // 4. Renderização dinâmica sem Switch Case

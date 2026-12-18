@@ -12,6 +12,9 @@ export const converterDataBrLongo = (date: string, dias?: number) => {
     year: "numeric",
   });
 };
+export const converterDataISO = (data: string) => {
+  return data.split("/").reverse().join("-");
+};
 export const converterDataBr = (date: string) => {
   return new Date(date).toLocaleDateString('pt-BR', {timeZone: 'UTC'});
 }

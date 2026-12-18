@@ -1,7 +1,7 @@
 import { FormEscoltaPresos } from "@/generated/prisma";
 import { View, Text } from "@react-pdf/renderer";
 import { styles } from "../Styles";
-import { verificarValorString } from "../utils/Formatters";
+import { verificarValorString } from "../../../utils/Formatters";
 
 const Cabecalho = () => {
     return (<View style={styles.box}><Text style={styles.titulo}>ESCOLTA DE PRESOS:</Text></View>)

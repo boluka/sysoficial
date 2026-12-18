@@ -1,6 +1,6 @@
 import { FormRecebimento } from "@/generated/prisma"
 import { styles, colors } from "../Styles"
-import { converterDataBr, converterDataBrLongo, setCaixaAlta } from "../utils/Formatters"
+import { converterDataBr, converterDataBrLongo, setCaixaAlta } from "../../../utils/Formatters"
 import { View, Text } from "@react-pdf/renderer"
 
 export default function RelatorioOcorrencias ({form, date}: {form: FormRecebimento | undefined, date:string}) {

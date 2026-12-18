@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
 import Forms from "./Forms";
-import { buscarDatas } from "./serverServices";
+import { getDatesAction } from "../actions/getDates.actions";
 
 
 
@@ -11,7 +11,7 @@ export default async function RelatorioPage() {
 
   let nickname = "Servidor";
   const date = new Date();
-  const data = await buscarDatas(date.getMonth() + 1, date.getFullYear());
+  const data = await getDatesAction(date.getMonth() + 1, date.getFullYear());
   if (token) {
     try {
       const secret = new TextEncoder().encode(process.env.JWT_SECRET);

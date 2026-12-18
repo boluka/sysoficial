@@ -11,16 +11,18 @@ import { useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import SelectComponent from "../select/Select";
-import { buscarDatas } from "@/app/inicio/serverServices";
+import { getDatesAction } from "@/app/actions/getDates.actions";
+import {
+  pdf,
+} from "@react-pdf/renderer";
+import Report from "../report/Report";
+import { generatePDFAction } from "@/app/actions/generatePDF.actions";
+import { converterDataISO } from "@/app/utils/Formatters";
 
 interface DataObjeto {
   id: string;
   data: string;
 }
-
-const converterDataISO = (data: string) => {
-  return data.split("/").reverse().join("-");
-};
 
 const meses = [
   { valor: 1, nome: "Janeiro" },
@@ -50,6 +52,7 @@ export default function DialogGeneratePDF({
   const [datasArr, setDataArr] = useState(datas);
   const [linhaSelecionada, setLinhaSelecionada] = useState<DataObjeto>();
   const searchParams = useSearchParams();
+  const [isGenerating, setIsGenerating] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const closeModal = () => {
@@ -60,14 +63,43 @@ export default function DialogGeneratePDF({
   const buscarPDF = (mes: number) => {
     setMes(mes);
     startTransition(async () => {
-      const data = await buscarDatas(mes, ano);
-      setLinhaSelecionada(undefined)
-      if(data && data.length === 0){
-          setDataArr([{data:'Sem dados para mostrar', id: 'N/C'}])
-          return;
+      const data = await getDatesAction(mes, ano);
+      setLinhaSelecionada(undefined);
+      if (data && data.length === 0) {
+        setDataArr([{ data: "Sem dados para mostrar", id: "N/C" }]);
+        return;
       }
-      setDataArr(data)
+      setDataArr(data);
     });
+  };
+
+
+  const ReportPDFDownload = async () => {
+    try {
+      if (isGenerating || !linhaSelecionada) {
+        return null;
+      }
+      setIsGenerating(true);
+      const date = converterDataISO(linhaSelecionada.data);
+      const pdfReport = await generatePDFAction("2026-12-18");
+
+      if (!pdfReport) {
+        return;
+      }
+      const blob = await pdf(
+        <Report payload={pdfReport.payload} date={date} />,
+      ).toBlob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `relatorio-${linhaSelecionada.data}.pdf`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Erro ao gerar o PDF:", error);
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const gerarLinkPDF = () => {
@@ -133,7 +165,14 @@ export default function DialogGeneratePDF({
             <div className="flex flex-col justify-start gap-2 w-50">
               <div className="flex flex-row gap-2">
                 <p className="text-white">Mês:</p>
-                <SelectComponent styles={"flex-1 text-white"} onChange={(e:React.ChangeEvent<HTMLSelectElement>) => {buscarPDF(Number.parseInt(e.target.value))}} value={mes}>
+
+                <SelectComponent
+                  styles={"flex-1 text-white"}
+                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+                    buscarPDF(Number.parseInt(e.target.value));
+                  }}
+                  value={mes}
+                >
                   {meses.map((e) => {
                     return (
                       <option
@@ -146,16 +185,26 @@ export default function DialogGeneratePDF({
                     );
                   })}
                 </SelectComponent>
-                {isPending && <Loader2 className="text-white animate-spin h-5"/>}
+                {isPending && (
+                  <Loader2 className="text-white animate-spin h-5" />
+                )}
               </div>
-              {/* <button className="bg-amarelo-claro py-1 px-3 rounded-[5px] text-sm text-black font-bold cursor-pointer hover:bg-cinza-maisescuro hover:text-amarelo-claro"
-              onClick={() => {buscarPDF()}}>
-                Buscar
-              </button> */}
-
-              <button className="bg-amarelo-claro py-1 px-3 rounded-[5px] text-sm text-black font-bold cursor-pointer hover:bg-cinza-maisescuro hover:text-amarelo-claro">
-                Download
-              </button>
+              {linhaSelecionada ? (
+                <button
+                  className="bg-amarelo-claro py-1 px-3 rounded-[5px] text-sm text-black font-bold cursor-pointer hover:bg-cinza-maisescuro hover:text-amarelo-claro"
+                  onClick={ReportPDFDownload}
+                  disabled={isGenerating}
+                >
+                  Download
+                </button>
+              ) : (
+                <button
+                  className="bg-accent py-1 px-3 rounded-[5px] text-sm text-black font-bold"
+                  disabled
+                >
+                  Download
+                </button>
+              )}
               {linhaSelecionada ? (
                 <Link
                   className="bg-amarelo-claro py-1 px-3 rounded-[5px] text-sm text-black font-bold cursor-pointer hover:bg-cinza-maisescuro hover:text-amarelo-claro text-center"

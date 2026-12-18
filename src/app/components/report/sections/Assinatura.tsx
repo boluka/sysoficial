@@ -1,7 +1,7 @@
 import { View, Text } from "@react-pdf/renderer";
 import { colors, styles } from "../Styles";
 import { FormAssinatura } from "@/generated/prisma";
-import { converterDataBr } from "../utils/Formatters";
+import { converterDataBr } from "../../../utils/Formatters";
 
 
 export default function Assinatura({form}: {form?: FormAssinatura}) {

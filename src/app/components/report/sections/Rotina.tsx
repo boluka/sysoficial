@@ -1,7 +1,7 @@
 import { View, Text} from "@react-pdf/renderer";
 import { colors, styles } from "../Styles";
 import { FormRotinaDiaria } from "@/generated/prisma";
-import { verificarValorString } from "../utils/Formatters";
+import { verificarValorString } from "../../../utils/Formatters";
 
 const Cabecalho = () => {
     return (<View style={styles.box}><Text style={styles.titulo}>ROTINA DIÁRIA:</Text></View>)

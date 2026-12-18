@@ -1,7 +1,7 @@
 import { FormRevezamento } from "@/generated/prisma";
 import { View, Text } from "@react-pdf/renderer";
 import { colors, styles } from "../Styles";
-import { verificarValorString } from "../utils/Formatters";
+import { verificarValorString } from "../../../utils/Formatters";
 
 interface Turno {
   horario: string;

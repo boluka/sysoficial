@@ -21,7 +21,7 @@ import {
   converterDataBr,
   converterDataBrLongo,
   verificarValorString,
-} from "./utils/Formatters";
+} from "../../utils/Formatters";
 import Revezamento from "./sections/Revezamento";
 import Rotina from "./sections/Rotina";
 import EntradaPresos from "./sections/EntradaPresos";
