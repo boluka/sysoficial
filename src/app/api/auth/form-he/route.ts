@@ -21,11 +21,18 @@ export async function GET(request: Request) {
       );
     }
     const data = dataParam.split("T")[0];
-    const relatorioDia = await prisma.relatorioDoDia.upsert({
+    const relatorioDia = await prisma.relatorioDoDia.findUnique({
       where: { data },
-      update: {},
-      create: { data },
     });
+    if(!relatorioDia){
+      return NextResponse.json(
+        {
+          sucess: false,
+          error: "Relatório do dia não encontrado" as dialogMsg,
+        } as SucessAuth,
+        { status: 404 },
+      );
+    }
     const returnData = await prisma.formHe.findUnique({
       where: { relatorioId: relatorioDia.id },
     });
@@ -33,7 +40,7 @@ export async function GET(request: Request) {
       return NextResponse.json(
         {
           sucess: false,
-          error: "Relatório do dia não encontrado" as dialogMsg,
+          error: "Dados não encontrados!" as dialogMsg,
         } as SucessAuth,
         { status: 404 },
       );
@@ -82,7 +89,7 @@ export async function POST(request: Request) {
     };
     const dateFormat = date.split("T")[0];
 
-    const { id, relatorioId, servidores } = data;
+    const { servidores } = data;
     const relatorioDia = await prisma.relatorioDoDia.upsert({
       where: { data: dateFormat },
       update: {},
