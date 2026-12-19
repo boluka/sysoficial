@@ -7,7 +7,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { CircleX, Loader2 } from "lucide-react";
-import { useState, useTransition } from "react";
+import { SetStateAction, useEffect, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import SelectComponent from "../select/Select";
@@ -44,9 +44,11 @@ const mesAtual = new Date().getMonth() + 1;
 export default function DialogGeneratePDF({
   ref,
   datas,
+  update
 }: {
   ref: React.Ref<HTMLDialogElement>;
   datas: DataObjeto[] | null;
+  update: [updateReport: boolean, setUpdateReport: React.Dispatch<SetStateAction<boolean>>]
 }) {
   const [mes, setMes] = useState(mesAtual);
   const [datasArr, setDataArr] = useState(datas);
@@ -54,6 +56,20 @@ export default function DialogGeneratePDF({
   const searchParams = useSearchParams();
   const [isGenerating, setIsGenerating] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const [updateReport, setUpdateReport] = update;
+  
+  useEffect(() => {
+    if(updateReport){
+      buscarPDF(mesAtual)
+      setUpdateReport(false)
+    }
+  }, [updateReport])
+  useEffect(() => {
+    if(datasArr){
+      console.log(datasArr)
+    }
+  }, [datasArr])
+  
 
   const closeModal = () => {
     if (ref && "current" in ref) {
@@ -69,6 +85,7 @@ export default function DialogGeneratePDF({
         setDataArr([{ data: "Sem dados para mostrar", id: "N/C" }]);
         return;
       }
+      
       setDataArr(data);
     });
   };
@@ -81,7 +98,7 @@ export default function DialogGeneratePDF({
       }
       setIsGenerating(true);
       const date = converterDataISO(linhaSelecionada.data);
-      const pdfReport = await generatePDFAction("2026-12-18");
+      const pdfReport = await generatePDFAction(date);
 
       if (!pdfReport) {
         return;
@@ -92,7 +109,7 @@ export default function DialogGeneratePDF({
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `relatorio-${linhaSelecionada.data}.pdf`;
+      link.download = `relatorio-plantao-${linhaSelecionada.data}.pdf`;
       link.click();
       URL.revokeObjectURL(url);
     } catch (error) {

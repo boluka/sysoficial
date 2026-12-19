@@ -4,13 +4,12 @@ import Forms from "./Forms";
 import { getDatesAction } from "../actions/getDates.actions";
 
 
-
+const date = new Date();
 export default async function RelatorioPage() {
   const cookieStore = await cookies();
   const token = cookieStore.get("auth_token")?.value;
 
   let nickname = "Servidor";
-  const date = new Date();
   const data = await getDatesAction(date.getMonth() + 1, date.getFullYear());
   if (token) {
     try {

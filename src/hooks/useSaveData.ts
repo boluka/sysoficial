@@ -11,6 +11,7 @@ interface Dialog {
 export function useSaveData(
   setGenerateDataForm: (value: SetStateAction<boolean>) => void,
   setFormDataReady: (value: SetStateAction<boolean>) => void,
+  setUpdateReport: (value: SetStateAction<boolean>) => void,
   dateCalendar: Date | undefined,
   dialog: Dialog
 ) {
@@ -43,7 +44,6 @@ export function useSaveData(
       setShowDialogAnimation(false);
     }, 2000);
   };
-
       
   return async function postData<T>(obj: T, API: string, dialogElement: HTMLDialogElement | null) {
     prepareDialog(dialogElement)
@@ -78,6 +78,8 @@ export function useSaveData(
       setGenerateDataForm(false);
       setFormDataReady(false);
       scheduleDialogClose();
+      setUpdateReport(true);
+    
     }
   };
 }

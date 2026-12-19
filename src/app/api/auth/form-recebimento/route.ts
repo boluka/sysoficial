@@ -5,6 +5,7 @@ import { FormRecebimento } from "@/generated/prisma";
 import { PrismaClientKnownRequestError } from "@/generated/prisma/runtime/client";
 import { NextRequest, NextResponse } from "next/server";
 import prismaError from "../../PrismaError";
+import * as zod from "zod";
 
 export async function GET(request: NextRequest) {
   try {
@@ -24,7 +25,7 @@ export async function GET(request: NextRequest) {
     const relatorioDia = await prisma.relatorioDoDia.findUnique({
       where: { data },
     });
-    if(!relatorioDia){
+    if (!relatorioDia) {
       return NextResponse.json(
         {
           sucess: false,
@@ -70,12 +71,29 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+const dataSchema = zod.strictObject({
+  id: zod.string().length(0),
+    relatorioId: zod.string().length(0),
+    plantao: zod.string().max(15),
+    chefeReceb: zod.string().max(50),
+    chefeEntrega: zod.string().max(50),
+    chefeAuxiliar: zod.string().max(50),
+    efetivoCarc: zod.coerce.number().int().max(25000),
+    transitoCarc: zod.coerce.number().int().max(3000),
+    mat_carga: zod.string().max(1000),
+    mat_belico: zod.string().max(1000),
+})
+
+const schema = zod.strictObject({
+  date: zod.iso.datetime(),
+  data: dataSchema
+});
 
 export async function POST(request: Request) {
-
   try {
     const body = await request.json().catch(() => null);
-    if (!body || !body.date || !body.data) {
+    const parse = schema.safeParse(body);
+    if (!parse.success) {
       return NextResponse.json(
         {
           sucess: false,
@@ -84,7 +102,7 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    const { date, data } = body as {
+    const { date, data } = parse.data as {
       date: string;
       data: FormRecebimento;
     };

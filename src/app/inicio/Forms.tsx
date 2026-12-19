@@ -191,7 +191,7 @@ export default function Initial({
   const [formDataReady, setFormDataReady] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
   const [dateCalendar, setDateCalendar] = useState<Date | undefined>();
-
+  const [updateReport, setUpdateReport] = useState(false);
   const [progress, setProgress] = useState(false);
 
   // Dados carregados da API
@@ -220,26 +220,18 @@ export default function Initial({
   const postData = useSaveData(
     setGenerateDataForm,
     setFormDataReady,
+    setUpdateReport,
     dateCalendar,
     { showDialogAnimation, setShowDialogAnimation, setDialogInfoMsg },
   );
 
   useEffect(() => {
-    const savedDate = localStorage.getItem("date");
-    if (savedDate) {
-      const parsedDate = new Date(savedDate);
-      if (!isNaN(parsedDate.getTime())) {
-        setDateCalendar(parsedDate);
-        return;
-      }
-    }
     setDateCalendar(new Date());
   }, []);
 
   // Busca dados ao mudar a data ou a aba ativa
   useEffect(() => {
     if (!dateCalendar) return;
-    localStorage.setItem("date", dateCalendar.toISOString());
 
     const activeItemAdapter = {
       aba: currentConfig.label,
@@ -277,15 +269,6 @@ export default function Initial({
     }
 
     loadInitialData();
-
-    const userFromUrl = searchParams.get("nome");
-    if (userFromUrl) {
-      localStorage.setItem("nome", userFromUrl);
-      setNickname(userFromUrl);
-    } else {
-      const savedName = localStorage.getItem("nome");
-      if (savedName) setNickname(savedName);
-    }
   }, [searchParams]);
 
   // Envia os dados quando o formulário sinalizar que está pronto
@@ -418,7 +401,8 @@ export default function Initial({
         show={showDialogAnimation}
       />
       <DialogSave ref={dialogSave} />
-      <DialogGeneratePDF ref={pdfDialogRef} datas={datas}/>
+  
+      <DialogGeneratePDF ref={pdfDialogRef} datas={datas} update={[updateReport, setUpdateReport]}/>
     </main>
   );
 }
