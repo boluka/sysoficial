@@ -60,99 +60,99 @@ interface FormConfigItem {
 export const FORMS_CONFIG: Record<string, FormConfigItem> = {
   recebimento: {
     label: "Recebimento",
-    api: "/api/auth/form-recebimento",
+    api: "/api/forms/form-recebimento",
     component: FormRecebimento,
   },
   armamento: {
     label: "Armamento",
-    api: "/api/auth/form-armamento",
+    api: "/api/forms/form-armamento",
     component: FormArmamento,
   },
   equipe: {
     label: "Equipe",
-    api: "/api/auth/form-equipe",
+    api: "/api/forms/form-equipe",
     component: FormEquipe,
   },
   revezamento: {
     label: "Revezamento",
-    api: "/api/auth/form-revezamento",
+    api: "/api/forms/form-revezamento",
     component: FormRevezamento,
   },
 
   "rotina-diaria": {
     label: "Rotina Diária",
-    api: "/api/auth/form-rotina-diaria",
+    api: "/api/forms/form-rotina-diaria",
     component: FormRotinaDiaria,
   },
   trocas: {
     label: "Trocas",
-    api: "/api/auth/form-trocas",
+    api: "/api/forms/form-trocas",
     component: FormTrocas,
   },
   he: {
     label: "Hora Extra",
-    api: "/api/auth/form-he",
+    api: "/api/forms/form-he",
     component: FormHe,
   },
   expediente: {
     label: "Expediente",
-    api: "/api/auth/form-expediente",
+    api: "/api/forms/form-expediente",
     component: FormExpediente,
   },
   "entrada-presos": {
     label: "Entrada Presos",
-    api: "/api/auth/form-entrada-presos",
+    api: "/api/forms/form-entrada-presos",
     component: FormEntradaPresos,
   },
   "saida-presos": {
     label: "Saída Presos",
-    api: "/api/auth/form-saida-presos",
+    api: "/api/forms/form-saida-presos",
     component: FormaSaidaPresos,
   },
   "mudanca-cela": {
     label: "Mudança Cela Operacional",
-    api: "/api/auth/form-mudanca-cela",
+    api: "/api/forms/form-mudanca-cela",
     component: FormMudancaCela,
   },
   "pedido-seguro": {
     label: "Pedido Seguro",
-    api: "/api/auth/form-pedido-seguro",
+    api: "/api/forms/form-pedido-seguro",
     component: FormPedidoSeguro,
   },
   "escolta-preso": {
     label: "Escolta de Presos",
-    api: "/api/auth/form-escolta-preso",
+    api: "/api/forms/form-escolta-preso",
     component: FormEscoltaPreso,
   },
   "escolta-nao-realizada": {
     label: "Escolta não realizada",
-    api: "/api/auth/form-escolta-nao-realizada",
+    api: "/api/forms/form-escolta-nao-realizada",
     component: FormEscoltaNRealizada,
   },
   "inclusao-retorno": {
     label: "Inclusão/Retorno",
-    api: "/api/auth/form-inclusao-retorno",
+    api: "/api/forms/form-inclusao-retorno",
     component: FormInclusaoRetorno,
   },
   sigo: {
     label: "SIGO",
-    api: "/api/auth/form-sigo",
+    api: "/api/forms/form-sigo",
     component: FormSigo,
   },
 
   "dados-finais": {
     label: "Dados Finais",
-    api: "/api/auth/form-dados-finais",
+    api: "/api/forms/form-dados-finais",
     component: FormDadosFinais,
   },
   assinatura: {
     label: "Assinatura",
-    api: "/api/auth/form-assinatura",
+    api: "/api/forms/form-assinatura",
     component: FormAssinatura,
   },
   encerramento: {
     label: "Encerramento",
-    api: "/api/auth/form-encerramento",
+    api: "/api/forms/form-encerramento",
     component: FormEncerramento,
   },
 };

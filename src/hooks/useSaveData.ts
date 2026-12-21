@@ -54,7 +54,7 @@ export function useSaveData(
         data: { ...obj },
       };
     }
-    console.log(obj);
+    console.log(object);
     try {
       const result = await fetch(API, {
         method: "POST",

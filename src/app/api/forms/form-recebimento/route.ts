@@ -1,30 +1,31 @@
 import { prisma } from "@/app/api/prisma-adapter";
 import { dialogMsg } from "@/app/components/dialog/DialogInfo";
 import { SucessAuth } from "@/app/types/auth";
-import { FormArmamento } from "@/generated/prisma";
-import {
-  InputJsonValue,
-  JsonValue,
-  PrismaClientKnownRequestError,
-} from "@/generated/prisma/runtime/client";
-import { NextResponse } from "next/server";
+import { FormRecebimento } from "@/generated/prisma";
+import { PrismaClientKnownRequestError } from "@/generated/prisma/runtime/client";
+import { NextRequest, NextResponse } from "next/server";
 import prismaError from "../../PrismaError";
+import * as zod from "zod";
 
-export async function GET(request: Request) {
+const schemaGet = zod.strictObject({
+  date: zod.iso.date()
+})
+
+export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const dataParam = searchParams.get("date");
+    const dataParam = schemaGet.safeParse({date: searchParams.get("date")});
 
-    if (!dataParam) {
+    if (!dataParam.success) {
       return NextResponse.json(
         {
           sucess: false,
-          error: "A data é obrigatória para a busca",
+          error: "Data inexistente ou inválida",
         },
         { status: 400 },
       );
     }
-    const data = dataParam.split("T")[0];
+    const data = dataParam.data.date;
     const relatorioDia = await prisma.relatorioDoDia.findUnique({
       where: { data },
     });
@@ -37,7 +38,7 @@ export async function GET(request: Request) {
         { status: 404 },
       );
     }
-    const returnData = await prisma.formArmamento.findUnique({
+    const returnData = await prisma.formRecebimento.findUnique({
       where: { relatorioId: relatorioDia.id },
     });
     if (!returnData) {
@@ -54,7 +55,7 @@ export async function GET(request: Request) {
       { status: 200 },
     );
   } catch (error) {
-    console.log("Erro crítico no GET /api/form-armamento", error);
+    console.log("Erro crítico no GET /api/form-recebimento", error);
 
     if (error instanceof PrismaClientKnownRequestError) {
       return NextResponse.json(
@@ -74,11 +75,29 @@ export async function GET(request: Request) {
     );
   }
 }
+const dataSchema = zod.strictObject({
+  id: zod.string().length(0),
+    relatorioId: zod.string().length(0),
+    plantao: zod.string().max(15),
+    chefeReceb: zod.string().max(50),
+    chefeEntrega: zod.string().max(50),
+    chefeAuxiliar: zod.string().max(50),
+    efetivoCarc: zod.coerce.number().int().max(25000),
+    transitoCarc: zod.coerce.number().int().max(3000),
+    mat_carga: zod.string().max(1000),
+    mat_belico: zod.string().max(1000),
+})
+
+const schemaPost = zod.strictObject({
+  date: zod.iso.datetime(),
+  data: dataSchema
+});
 
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => null);
-    if (!body || !body.date || !body.data) {
+    const parse = schemaPost.safeParse(body);
+    if (!parse.success) {
       return NextResponse.json(
         {
           sucess: false,
@@ -87,23 +106,22 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    const { date, data } = body as {
+    const { date, data } = parse.data as {
       date: string;
-      data: FormArmamento;
+      data: FormRecebimento;
     };
     const dateFormat = date.split("T")[0];
 
-    const { id, relatorioId, armamento, ...resData } = data;
+    const { id, relatorioId, ...resData } = data;
     const relatorioDia = await prisma.relatorioDoDia.upsert({
       where: { data: dateFormat },
       update: {},
       create: { data: dateFormat },
     });
-    await prisma.formArmamento.upsert({
+    await prisma.formRecebimento.upsert({
       where: { relatorioId: relatorioDia.id },
-      update: { armamento: armamento as InputJsonValue, ...resData },
+      update: { ...resData },
       create: {
-        armamento: armamento as InputJsonValue,
         ...resData,
         relatorioId: relatorioDia.id,
       },
@@ -116,7 +134,7 @@ export async function POST(request: Request) {
       { status: 201 },
     );
   } catch (error) {
-    console.log("Erro crítico no POST /api/form-armamento", error);
+    console.log("Erro crítico no POST /api/form-recebimento", error);
     if (error instanceof PrismaClientKnownRequestError) {
       return NextResponse.json(
         {
