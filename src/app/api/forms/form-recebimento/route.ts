@@ -6,15 +6,26 @@ import { PrismaClientKnownRequestError } from "@/generated/prisma/runtime/client
 import { NextRequest, NextResponse } from "next/server";
 import prismaError from "../../PrismaError";
 import * as zod from "zod";
+import { getLimiter, postLimiter } from "@/app/utils/RateLimiter";
+import checkRateLimit from "@/app/helpers/CheckRateLimit";
 
 const schemaGet = zod.strictObject({
-  date: zod.iso.date()
-})
+  date: zod.iso.date(),
+});
 
 export async function GET(request: NextRequest) {
   try {
+    const userId = request.headers.get("x-user-id");
+
+    if (!userId) {
+      return NextResponse.json({error: "É necessário estar logado"}, {status: 401})
+    }
+    const limitResponse = await checkRateLimit(getLimiter, `${userId}:${request.nextUrl.pathname}`)
+    if(limitResponse){return limitResponse}
+
+
     const { searchParams } = new URL(request.url);
-    const dataParam = schemaGet.safeParse({date: searchParams.get("date")});
+    const dataParam = schemaGet.safeParse({ date: searchParams.get("date") });
 
     if (!dataParam.success) {
       return NextResponse.json(
@@ -77,24 +88,32 @@ export async function GET(request: NextRequest) {
 }
 const dataSchema = zod.strictObject({
   id: zod.string().length(0),
-    relatorioId: zod.string().length(0),
-    plantao: zod.string().max(15),
-    chefeReceb: zod.string().max(50),
-    chefeEntrega: zod.string().max(50),
-    chefeAuxiliar: zod.string().max(50),
-    efetivoCarc: zod.coerce.number().int().max(25000),
-    transitoCarc: zod.coerce.number().int().max(3000),
-    mat_carga: zod.string().max(1000),
-    mat_belico: zod.string().max(1000),
-})
+  relatorioId: zod.string().length(0),
+  plantao: zod.string().max(15),
+  chefeReceb: zod.string().max(50),
+  chefeEntrega: zod.string().max(50),
+  chefeAuxiliar: zod.string().max(50),
+  efetivoCarc: zod.coerce.number().int().max(25000),
+  transitoCarc: zod.coerce.number().int().max(3000),
+  mat_carga: zod.string().max(1000),
+  mat_belico: zod.string().max(1000),
+});
 
 const schemaPost = zod.strictObject({
   date: zod.iso.datetime(),
-  data: dataSchema
+  data: dataSchema,
 });
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
+    const userId = request.headers.get("x-user-id");
+
+    if (!userId) {
+      return NextResponse.json({error: "É necessário estar logado"}, {status: 401})
+    }
+    const limitResponse = await checkRateLimit(postLimiter, `${userId}:${request.nextUrl.pathname}`)
+    if(limitResponse){return limitResponse}
+
     const body = await request.json().catch(() => null);
     const parse = schemaPost.safeParse(body);
     if (!parse.success) {

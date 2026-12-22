@@ -45,10 +45,7 @@ export default function FormExpediente({
     string | null
   >(null);
   const [observacoes, setObservacoes] = useState<string>("");
-  const [pessoaExpedienteTable, setPessoaExpedienteTable] = useState<string[]>([
-    "--",
-    "--",
-  ]);
+  const [pessoaExpedienteTable, setPessoaExpedienteTable] = useState<string[]>([]);
 
   useEffect(() => {
     if (cacheData && cacheData.payload) {
@@ -79,12 +76,7 @@ export default function FormExpediente({
       setPessoaRetornoAtestado(retorno_atestado);
       if (pessoas_expediente) {
         const parseJson = JSON.parse(pessoas_expediente.toString());
-        if ((parseJson as string).includes("--") && verifyString == false) {
-          setVerifyString(true);
-        } else {
-          setVerifyString(false);
-        }
-        setPessoaExpedienteTable(parseJson.split(","));
+        setPessoaExpedienteTable(parseJson);
       }
     } else {
       setPessoaFalta(null);
@@ -98,7 +90,7 @@ export default function FormExpediente({
       setAtestadoDias("");
       setPessoaRetornoAtestado(null);
       setObservacoes("");
-      setPessoaExpedienteTable(["--", "--"]);
+      setPessoaExpedienteTable([]);
       if (!verifyString) setVerifyString(true);
     }
   }, [cacheData]);
@@ -118,7 +110,7 @@ export default function FormExpediente({
         atestado_dias: atestadoDias ? Number(atestadoDias) : null,
         retorno_atestado: pessoaRetornoAtestado,
         observacoes: observacoes.length > 0 ? observacoes : null,
-        pessoas_expediente: JSON.stringify(pessoaExpedienteTable?.toString()),
+        pessoas_expediente: JSON.stringify(pessoaExpedienteTable),
         relatorioId: "",
       });
       readyData && readyData(true);
@@ -147,16 +139,6 @@ export default function FormExpediente({
   const handlerInsertTable = (e: React.MouseEvent) => {
     e.preventDefault();
     if (pessoaExpediente) {
-      if (verifyString) {
-        pessoaExpedienteTable.pop();
-        if (
-          !pessoaExpedienteTable.find((e) => {
-            return e === "--";
-          })
-        ) {
-          setVerifyString(false);
-        }
-      }
       setPessoaExpedienteTable((prev) => [pessoaExpediente, ...prev]);
     }
   };
@@ -166,12 +148,8 @@ export default function FormExpediente({
       return;
     }
     setPessoaExpedienteTable((prev) => {
-      const novaLista = prev.filter((_, i) => i !== linhaSelecionada);
-      if (novaLista.length === 0) {
-        setVerifyString(true);
-        return ["--", "--"];
-      }
-      return novaLista;
+      return prev.filter((_, i) => i !== linhaSelecionada);
+      
     });
     setLinhaSelecionada(null);
   };
@@ -181,9 +159,9 @@ export default function FormExpediente({
         Expediente:
       </h2>
       <section
-        className={`${styles["style-div"]} flex justify-between items-center `}
+        className={`${styles["style-div"]} flex justify-between items-start `}
       >
-        <section className="flex flex-col gap-3 max-h-50">
+        <section className="flex flex-col gap-3">
           {comboboxBasicPerson([setPessoaExpediente, pessoaExpediente])}
           <button
             className="bg-amarelo-claro py-1 px-3 rounded-[5px] text-sm text-black font-bold cursor-pointer hover:bg-cinza-maisescuro hover:text-amarelo-claro transition-all duration-200"

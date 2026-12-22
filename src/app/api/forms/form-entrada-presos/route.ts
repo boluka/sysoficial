@@ -4,33 +4,29 @@ import { SucessAuth } from "@/app/types/auth";
 import { FormEntradaPresos } from "@/generated/prisma";
 import { PrismaClientKnownRequestError } from "@/generated/prisma/runtime/client";
 import { NextResponse } from "next/server";
+import prismaError from "../../PrismaError";
+import zod from "zod"
 
-function handlePrismaError(error: PrismaClientKnownRequestError): string {
-  switch (error.code) {
-    case "P2002":
-      return "Já existe um registro com estes dados únicos no sistema.";
-    case "P2025":
-      return "Operação falhou: Registro requerido não foi encontrado.";
-    default:
-      return "Erro de consistência de dados no banco.";
-  }
-}
+const schemaGet = zod.strictObject({
+  date: zod.iso.date()
+})
+
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const dataParam = searchParams.get("date");
+     const dataParam = schemaGet.safeParse({date: searchParams.get("date")});
 
-    if (!dataParam) {
+    if (!dataParam.success) {
       return NextResponse.json(
         {
           sucess: false,
-          error: "A data é obrigatória para a busca",
+          error: "Data inexistente ou inválida",
         },
         { status: 400 },
       );
     }
-    const data = dataParam.split("T")[0];
+    const data = dataParam.data.date;
     const relatorioDia = await prisma.relatorioDoDia.findUnique({
       where: { data },
     });
@@ -66,7 +62,7 @@ export async function GET(request: Request) {
       return NextResponse.json(
         {
           sucess: false,
-          error: handlePrismaError(error),
+          error: prismaError(error),
         } as SucessAuth,
         { status: 400 },
       );
@@ -80,11 +76,40 @@ export async function GET(request: Request) {
     );
   }
 }
+const presosSchema = zod.strictObject({
+  nome: zod.string().max(100),
+  documento: zod.string().max(100),
+  procedencia: zod.string().max(100),
+  autorizado: zod.string().max(100),
+})
+const presos = zod.string().transform((str, ctx) => {
+  try {
+    return JSON.parse(str)
+  } catch (error) {
+    ctx.addIssue({code: 'custom', message: "JSON Inválido"})
+    return zod.never
+  }
+}).pipe(zod.array(presosSchema))
+
+const dataSchema = zod.strictObject({
+  id: zod.literal(0),
+  relatorioId: zod.literal(""),
+  presos
+})
+
+const schemaPost = zod.strictObject({
+  date: zod.iso.datetime(),
+  data: dataSchema,
+});
+
 
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => null);
-    if (!body || !body.date || !body.data) {
+    const parseBody = schemaPost.safeParse(body)
+    if (!parseBody.success) {
+      console.log(zod.prettifyError(parseBody.error))
+      console.log(body)
       return NextResponse.json(
         {
           sucess: false,
@@ -93,13 +118,13 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    const { date, data } = body as {
+    const { date, data } = parseBody.data as {
       date: string;
       data: FormEntradaPresos;
     };
     const dateFormat = date.split("T")[0];
 
-    const { id, relatorioId, ...dataForm } = data;
+    const { presos } = data;
     const relatorioDia = await prisma.relatorioDoDia.upsert({
       where: { data: dateFormat },
       update: {},
@@ -107,9 +132,9 @@ export async function POST(request: Request) {
     });
     await prisma.formEntradaPresos.upsert({
       where: { relatorioId: relatorioDia.id },
-      update: {...dataForm as any},
+      update: {presos: JSON.stringify(presos)},
       create: {
-        ...dataForm as any,
+        presos: JSON.stringify(presos),
         relatorioId: relatorioDia.id,
       },
     });
@@ -126,7 +151,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           sucess: false,
-          error: handlePrismaError(error),
+          error: prismaError(error),
         } as SucessAuth,
         { status: 400 },
       );

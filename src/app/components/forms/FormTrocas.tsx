@@ -15,7 +15,7 @@ import {
   TableCell,
 } from "@/components/ui/table";
 
-interface TableServidoresHe {
+interface TableServidores {
   substituto: string;
   substituido: string;
   entrada_data: string;
@@ -41,15 +41,15 @@ export default function FormTrocas({
   const [horarioEntrada, setHorarioEntrada] = useState("00:00");
   const [dataSaida, setDataSaida] = useState("");
   const [horarioSaida, setHorarioSaida] = useState("00:00");
-  const [servidoresHe, setServidoresHe] = useState<TableServidoresHe[] | null>(
+  const [servidores, setServidores] = useState<TableServidores[] | null>(
     null,
   );
-  const [linhaSelecionada, setLinhaSelecionada] = useState<TableServidoresHe>();
+  const [linhaSelecionada, setLinhaSelecionada] = useState<TableServidores>();
 
   useEffect(() => {
     if (generateData) {
       onSave({
-        servidores: JSON.stringify(servidoresHe),
+        servidores: JSON.stringify(servidores),
         relatorioId: "",
         id: 0,
       });
@@ -61,16 +61,16 @@ export default function FormTrocas({
     if (cacheData && cacheData.payload) {
       const { servidores } = cacheData.payload;
       if (servidores) {
-        setServidoresHe(JSON.parse(servidores.toString()));
+        setServidores(JSON.parse(servidores.toString()));
       }
     } else {
-      setServidoresHe([]);
+      setServidores([]);
     }
   }, [cacheData]);
 
   const handleInsert = (e: React.MouseEvent) => {
     e.preventDefault();
-    setServidoresHe((prev) => {
+    setServidores((prev) => {
       if (prev) {
         return [
           ...prev,
@@ -99,7 +99,7 @@ export default function FormTrocas({
 
   const handleDelete = (e: React.MouseEvent) => {
     e.preventDefault();
-    setServidoresHe((prev) => {
+    setServidores((prev) => {
       if (prev) {
         const prevState = [...prev];
         return prevState.filter((e) => {
@@ -177,8 +177,8 @@ export default function FormTrocas({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {servidoresHe &&
-                servidoresHe.map((e, i) => {
+              {servidores &&
+                servidores.map((e, i) => {
                   const linha = linhaSelecionada === e;
 
                   return (

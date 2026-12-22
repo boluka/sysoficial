@@ -5,23 +5,16 @@ import {
   View,
   Document,
   Image,
-  StyleSheet,
 } from "@react-pdf/renderer";
-import { colors, styles } from "./Styles";
+import { styles } from "./Styles";
 import RelatorioOcorrencias from "./sections/RelatorioOcorrencias";
 import Recebimento from "./sections/Recebimento";
 import Armamento from "./sections/Armamento";
-import { InputJsonValue, JsonValue } from "@/generated/prisma/runtime/client";
 import Equipe from "./sections/Equipe";
 import Rodape from "./sections/Rodape";
 import Trocas from "./sections/Trocas";
 import He from "./sections/He";
 import Expediente from "./sections/Expediente";
-import {
-  converterDataBr,
-  converterDataBrLongo,
-  verificarValorString,
-} from "../../utils/Formatters";
 import Revezamento from "./sections/Revezamento";
 import Rotina from "./sections/Rotina";
 import EntradaPresos from "./sections/EntradaPresos";

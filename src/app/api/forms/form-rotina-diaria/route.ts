@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const dataParam = schemaGet.safeParse({ date: searchParams.get("date") });
-
+  
     if (!dataParam.success) {
       return NextResponse.json(
         {
@@ -91,6 +91,7 @@ const schemaPost = zod.strictObject({
 
 export async function POST(request: Request) {
   try {
+    
     const body = await request.json().catch(() => null);
     const parseBody = schemaPost.safeParse(body);
     if (!parseBody.success) {

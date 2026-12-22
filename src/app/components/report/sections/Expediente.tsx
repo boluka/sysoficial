@@ -18,9 +18,6 @@ export default function Expediente({ form }: { form?: FormExpediente }) {
 
   const listaNomes: string[] = form?.pessoas_expediente
     ? JSON.parse(form.pessoas_expediente.toString())
-        .split(",")
-        .map((item: string) => item.trim())
-        .filter(Boolean)
     : [];
 
   const colunas = 3;

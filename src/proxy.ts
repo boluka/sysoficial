@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 
-const PULIC_APIs = ["/api/auth/login", "api/auth/register", "/api/auth/logout"];
+const PULIC_APIs = ["/api/auth/login", "/api/auth/register", "/api/auth/logout"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -31,7 +31,10 @@ export async function proxy(request: NextRequest) {
     const secret = new TextEncoder().encode(process.env.JWT_SECRET);
     const { payload } = await jwtVerify(token, secret);
     const reqHeaders = new Headers(request.headers);
+    
     reqHeaders.delete('x-user-role')
+    reqHeaders.delete('x-user-id')
+    reqHeaders.set("x-user-id", String(payload.id ?? ""))
     reqHeaders.set("x-user-role", String(payload.role ?? "USER"));
        
     if (pathname === "/") {

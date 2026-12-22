@@ -5,22 +5,27 @@ import { FormHe } from "@/generated/prisma";
 import { InputJsonValue, PrismaClientKnownRequestError } from "@/generated/prisma/runtime/client";
 import { NextResponse } from "next/server";
 import prismaError from "../../PrismaError";
+import zod from "zod"
+
+const schemaGet = zod.strictObject({
+  date: zod.iso.date()
+})
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const dataParam = searchParams.get("date");
+     const dataParam = schemaGet.safeParse({date: searchParams.get("date")});
 
-    if (!dataParam) {
+    if (!dataParam.success) {
       return NextResponse.json(
         {
           sucess: false,
-          error: "A data é obrigatória para a busca",
+          error: "Data inexistente ou inválida",
         },
         { status: 400 },
       );
     }
-    const data = dataParam.split("T")[0];
+    const data = dataParam.data.date;
     const relatorioDia = await prisma.relatorioDoDia.findUnique({
       where: { data },
     });
@@ -70,11 +75,37 @@ export async function GET(request: Request) {
     );
   }
 }
+const schemaServidores = zod.strictObject({
+  servidor: zod.string().max(100),
+  inicio: zod.string().max(10),
+  termino: zod.string().max(10),
+})
+const servidores = zod.string().transform((str, ctx) => {
+  try {
+    return JSON.parse(str)
+  } catch (error) {
+    ctx.addIssue({code: 'custom', message: "JSON Inválido"})
+    return zod.never
+  }
+}).pipe(zod.array(schemaServidores))
 
+const dataSchema = zod.strictObject({
+  id: zod.literal(0),
+  relatorioId: zod.literal(""),
+  servidores: servidores
+})
+
+const schemaPost = zod.strictObject({
+  date: zod.iso.datetime(),
+  data: dataSchema,
+});
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => null);
-    if (!body || !body.date || !body.data) {
+    const parseBody = schemaPost.safeParse(body)
+    if (!parseBody) {
+      console.log(zod.prettifyError(parseBody))
+      console.log(body)
       return NextResponse.json(
         {
           sucess: false,
@@ -83,7 +114,7 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    const { date, data } = body as {
+    const { date, data } = parseBody.data as {
       date: string;
       data: FormHe;
     };
@@ -97,9 +128,9 @@ export async function POST(request: Request) {
     });
     await prisma.formHe.upsert({
       where: { relatorioId: relatorioDia.id },
-      update: {servidores: servidores as InputJsonValue},
+      update: {servidores: JSON.stringify(servidores)},
       create: {
-        servidores: servidores as InputJsonValue,
+        servidores: JSON.stringify(servidores),
         relatorioId: relatorioDia.id,
       },
     });
