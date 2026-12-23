@@ -3,16 +3,26 @@ import { dialogMsg } from "@/app/components/dialog/DialogInfo";
 import { SucessAuth } from "@/app/types/auth";
 import { FormAssinatura } from "@/generated/prisma";
 import { PrismaClientKnownRequestError } from "@/generated/prisma/runtime/client";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import prismaError from "../../PrismaError";
 import zod from "zod";
+import checkRateLimit from "@/app/helpers/CheckRateLimit";
+import { getLimiter, postLimiter } from "@/app/utils/RateLimiter";
 
 const schemaGet = zod.strictObject({
   date: zod.iso.date(),
 });
 
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   try {
+    const userId = request.headers.get("x-user-id");
+
+    if (!userId) {
+      return NextResponse.json({error: "É necessário estar logado"}, {status: 401})
+    }
+    const limitResponse = await checkRateLimit(getLimiter, `${userId}:${request.nextUrl.pathname}`)
+    if(limitResponse){return limitResponse}
+
     const { searchParams } = new URL(request.url);
     const dataParam = schemaGet.safeParse({ date: searchParams.get("date") });
 
@@ -90,8 +100,15 @@ const schemaPost = zod.strictObject({
   date: zod.iso.datetime(),
   data: dataSchema,
 });
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
+    const userId = request.headers.get("x-user-id");
+    if (!userId) {
+      return NextResponse.json({error: "É necessário estar logado"}, {status: 401})
+    }
+    const limitResponse = await checkRateLimit(postLimiter, `${userId}:${request.nextUrl.pathname}`)
+    if(limitResponse){return limitResponse}
+
     const body = await request.json().catch(() => null);
     const parseBody = schemaPost.safeParse(body)
     if (!parseBody.success) {
