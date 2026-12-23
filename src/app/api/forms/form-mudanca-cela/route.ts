@@ -5,23 +5,27 @@ import { FormMudancaCelaOperacional } from "@/generated/prisma";
 import { InputJsonValue, PrismaClientKnownRequestError } from "@/generated/prisma/runtime/client";
 import { NextResponse } from "next/server";
 import prismaError from "../../PrismaError";
+import zod from "zod"
 
+const schemaGet = zod.strictObject({
+  date: zod.iso.date()
+})
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const dataParam = searchParams.get("date");
-
-    if (!dataParam) {
-      return NextResponse.json(
-        {
-          sucess: false,
-          error: "A data é obrigatória para a busca",
-        },
-        { status: 400 },
-      );
-    }
-    const data = dataParam.split("T")[0];
+    const dataParam = schemaGet.safeParse({date: searchParams.get("date")});
+    
+        if (!dataParam.success) {
+          return NextResponse.json(
+            {
+              sucess: false,
+              error: "Data inexistente ou inválida",
+            },
+            { status: 400 },
+          );
+        }
+        const data = dataParam.data.date;
     const relatorioDia = await prisma.relatorioDoDia.findUnique({
       where: { data },
     });
@@ -72,10 +76,44 @@ export async function GET(request: Request) {
   }
 }
 
+const setores = zod.strictObject({
+  pav: zod.string().max(10),
+  sol: zod.string().max(10),
+  cela: zod.string().max(10),
+})
+
+const presosSchema = zod.strictObject({
+  nome: zod.string().max(100).nullable(),
+  de: setores,
+  para: setores
+})
+const presos = zod.string().transform((str, ctx) => {
+  try {
+    return JSON.parse(str)
+  } catch (error) {
+    ctx.addIssue({code: 'custom', message: "JSON Inválido"})
+    return zod.never
+  }
+}).pipe(zod.array(presosSchema))
+
+const dataSchema = zod.strictObject({
+  id: zod.literal(0),
+  relatorioId: zod.literal(""),
+  presos
+})
+
+const schemaPost = zod.strictObject({
+  date: zod.iso.datetime(),
+  data: dataSchema,
+});
+
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => null);
-    if (!body || !body.date || !body.data) {
+    const parseBody = schemaPost.safeParse(body)
+    if (!parseBody.success) {
+      console.log(zod.prettifyError(parseBody.error))
+      console.log(body)
       return NextResponse.json(
         {
           sucess: false,
@@ -84,7 +122,7 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    const { date, data } = body as {
+    const { date, data } = parseBody.data as {
       date: string;
       data: FormMudancaCelaOperacional;
     };
@@ -98,9 +136,9 @@ export async function POST(request: Request) {
     });
     await prisma.formMudancaCelaOperacional.upsert({
       where: { relatorioId: relatorioDia.id },
-      update: { presos: presos as InputJsonValue },
+      update: { presos: JSON.stringify(presos) },
       create: {
-        presos: presos as InputJsonValue,
+        presos: JSON.stringify(presos),
         relatorioId: relatorioDia.id,
       },
     });

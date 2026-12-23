@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import InputCheckBoxForm from "../input/InputCheckBoxForm";
 import InputComponentForm from "../input/InputComponentForm";
 import TextAreaComponent from "../textarea/TextAreaComponent";
 import FormDefault from "./FormDefault";

@@ -5,26 +5,31 @@ import { FormInclusaoRetorno } from "@/generated/prisma";
 import { PrismaClientKnownRequestError } from "@/generated/prisma/runtime/client";
 import { NextResponse } from "next/server";
 import prismaError from "../../PrismaError";
+import zod from "zod";
+
+const schemaGet = zod.strictObject({
+  date: zod.iso.date(),
+});
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const dataParam = searchParams.get("date");
+    const dataParam = schemaGet.safeParse({ date: searchParams.get("date") });
 
-    if (!dataParam) {
+    if (!dataParam.success) {
       return NextResponse.json(
         {
           sucess: false,
-          error: "A data é obrigatória para a busca",
+          error: "Data inexistente ou inválida",
         },
         { status: 400 },
       );
     }
-    const data = dataParam.split("T")[0];
-   const relatorioDia = await prisma.relatorioDoDia.findUnique({
+    const data = dataParam.data.date;
+    const relatorioDia = await prisma.relatorioDoDia.findUnique({
       where: { data },
     });
-    if(!relatorioDia){
+    if (!relatorioDia) {
       return NextResponse.json(
         {
           sucess: false,
@@ -71,10 +76,26 @@ export async function GET(request: Request) {
   }
 }
 
+const dataSchema = zod.strictObject({
+  id: zod.literal(0),
+  relatorioId: zod.literal(""),
+  inclusao: zod.string().max(1000).nullable(),
+  exclusao: zod.string().max(1000).nullable(),
+  retorno: zod.string().max(1000).nullable(),
+});
+
+const schemaPost = zod.strictObject({
+  date: zod.iso.datetime(),
+  data: dataSchema,
+});
+
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => null);
-    if (!body || !body.date || !body.data) {
+    const parseBody = schemaPost.safeParse(body)
+    if (!parseBody.success) {
+      console.log(zod.prettifyError(parseBody.error))
+      console.log(body)
       return NextResponse.json(
         {
           sucess: false,

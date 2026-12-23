@@ -88,13 +88,13 @@ export async function GET(request: NextRequest) {
 }
 const dataSchema = zod.strictObject({
   id: zod.string().length(0),
-  relatorioId: zod.string().length(0),
+  relatorioId: zod.literal(""),
   plantao: zod.string().max(15),
-  chefeReceb: zod.string().max(50),
-  chefeEntrega: zod.string().max(50),
-  chefeAuxiliar: zod.string().max(50),
+  chefeReceb: zod.string().max(100),
+  chefeEntrega: zod.string().max(100),
+  chefeAuxiliar: zod.string().max(100),
   efetivoCarc: zod.coerce.number().int().max(25000),
-  transitoCarc: zod.coerce.number().int().max(3000),
+  transitoCarc: zod.coerce.number().int().max(1000),
   mat_carga: zod.string().max(1000),
   mat_belico: zod.string().max(1000),
 });
@@ -115,8 +115,8 @@ export async function POST(request: NextRequest) {
     if(limitResponse){return limitResponse}
 
     const body = await request.json().catch(() => null);
-    const parse = schemaPost.safeParse(body);
-    if (!parse.success) {
+    const parseBody = schemaPost.safeParse(body);
+    if (!parseBody.success) {
       return NextResponse.json(
         {
           sucess: false,
@@ -125,7 +125,7 @@ export async function POST(request: NextRequest) {
         { status: 400 },
       );
     }
-    const { date, data } = parse.data as {
+    const { date, data } = parseBody.data as {
       date: string;
       data: FormRecebimento;
     };
