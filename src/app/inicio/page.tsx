@@ -16,6 +16,10 @@ export default async function RelatorioPage() {
       const secret = new TextEncoder().encode(process.env.JWT_SECRET);
       const { payload } = await jwtVerify(token, secret);
       nickname = payload.name as string;
+      if(payload.role === 'ADMIN'){
+          
+      }
+
     } catch (error) {
       console.log(error);
     }

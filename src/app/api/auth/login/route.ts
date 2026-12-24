@@ -7,9 +7,11 @@ import * as z from "zod";
 import { loginLimiter } from "@/app/utils/RateLimiter";
 
 const schema = z.strictObject({
-  user: z.string().min(2).max(100).trim(),
+  user: z.string().min(3).max(100).trim(),
   password: z.string().min(8).max(255),
 });
+
+const DUMMY_HASH = "$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy";
 
 export async function POST(request: Request) {
   try {
@@ -49,32 +51,21 @@ export async function POST(request: Request) {
     }
     const { user, password } = parse.data;
 
-    if (!user || !password) {
-      return NextResponse.json(
-        { erro: "É necessário informar usuário ou senha!" },
-        { status: 400 },
-      );
-    }
-
     const userLogin = await prisma.usuario.findUnique({
       where: {
         user: user,
       },
     });
-    if (!userLogin) {
-      return NextResponse.json(
-        { erro: "Usuário e/ou senha incorreto!" },
-        { status: 401 },
-      );
-    }
-    const passwordMatch = await compare(password, userLogin.password);
+    const hash = userLogin ? userLogin.password : DUMMY_HASH;
+    const passwordMatch = await compare(password, hash);
 
-    if (!passwordMatch) {
+    if (!userLogin || !passwordMatch) {
       return NextResponse.json(
         { erro: "Usuário e/ou senha incorreto!" },
         { status: 401 },
       );
     }
+    
     const { id, name, role } = userLogin;
     const payload = { id, name, role };
 
@@ -96,7 +87,6 @@ export async function POST(request: Request) {
     return NextResponse.json({
       sucess: true,
       status: 200,
-      ...payload,
     });
   } catch (error) {
     console.error("Erro na rota de login:", error);
