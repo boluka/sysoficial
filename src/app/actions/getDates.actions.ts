@@ -1,13 +1,22 @@
 'use server'
 import { prisma } from "../../../prisma/prisma";
+import zod from "zod"
 
+const schemaGet = zod.strictObject({
+  mes: zod.int().min(0).max(12),
+  ano: zod.int().min(2000).max(2100)
+})
 
 export async function getDatesAction(mes: number, ano: number) {
-  const mesFormatado = String(mes).padStart(2, "0");
+  const validate = schemaGet.safeParse({mes, ano})
+  if(!validate.success){
+    return null;
+  }
+  const mesFormatado = String(validate.data.mes).padStart(2, "0");
   try {
     const arr = await prisma.relatorioDoDia.findMany({
       where: {
-        data: { startsWith: `${ano}-${mesFormatado}` },
+        data: { startsWith: `${validate.data.ano}-${mesFormatado}` },
       },
       select: { data: true, id: true },
       orderBy: { data: "desc" },

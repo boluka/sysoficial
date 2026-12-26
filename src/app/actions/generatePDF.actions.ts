@@ -2,12 +2,20 @@
 
 import { prisma } from "../../../prisma/prisma";
 import { ReportPayload } from "../types/form";
+import zod from "zod";
+
+const schemaGet = zod.strictObject({date: zod.iso.date()});
 
 export async function generatePDFAction(data: string) {
+  
+  const validate = schemaGet.safeParse({date: data});
+  if (!validate.success) {
+    return null;
+  }
   try {
-    const forms =  await prisma.relatorioDoDia.findUnique({
+    const forms = await prisma.relatorioDoDia.findUnique({
       where: {
-        data,
+        data: validate.data.date,
       },
       include: {
         formArmamento: true,
@@ -31,9 +39,9 @@ export async function generatePDFAction(data: string) {
         formDadosFinais: true,
       },
     });
-    return {payload: forms} as ReportPayload;
+    return { payload: forms } as ReportPayload;
   } catch (error) {
-    console.log(error)
+    console.log(error);
     return null;
   }
 }

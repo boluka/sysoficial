@@ -1,16 +1,14 @@
 "use client";
 
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "./styles-forms.module.css";
 import SelectComponent from "../select/Select";
 import InputComponentForm from "../input/InputComponentForm";
 import TextAreaComponent, { situation } from "../textarea/TextAreaComponent";
 import FormDefault from "./FormDefault";
-import { SucessAuth } from "@/app/types/auth";
 import { ComboboxBasic } from "../shadcn/combobox/ComboboxBasic";
 import {
   FormRecebimento as ObjFormRecebimento,
-  Person,
 } from "@/generated/prisma";
 import { FormProps } from "@/app/interfaces/FormProps";
 

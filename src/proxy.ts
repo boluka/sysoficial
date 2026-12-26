@@ -31,9 +31,7 @@ export async function proxy(request: NextRequest) {
     const secret = new TextEncoder().encode(process.env.JWT_SECRET);
     const { payload } = await jwtVerify(token, secret);
     const reqHeaders = new Headers(request.headers);
-    
-    reqHeaders.delete('x-user-role')
-    reqHeaders.delete('x-user-id')
+
     reqHeaders.set("x-user-id", String(payload.id ?? ""))
     reqHeaders.set("x-user-role", String(payload.role ?? "USER"));
        

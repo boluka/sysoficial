@@ -90,8 +90,8 @@ const dataSchema = zod.strictObject({
   relatorioId: zod.literal(""),
   chefeRecebe: zod.string().max(100),
   chefeEntrega: zod.string().max(100),
-  efetivoCarc: zod.coerce.number().int().max(25000),
-  transitoCarc: zod.coerce.number().int().max(1000),
+  efetivoCarc: zod.coerce.number().int().min(0).max(25000),
+  transitoCarc: zod.coerce.number().int().min(0).max(1000),
   mat_carga: zod.string().max(1000)
 });
 

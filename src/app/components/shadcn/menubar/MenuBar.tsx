@@ -9,12 +9,13 @@ import {
 } from "@/components/ui/menubar"; // Seu import atual do shadcn
 import { useReportTab, FormKey } from "@/hooks/useReportTab";
 import { FORMS_CONFIG } from "@/app/inicio/Forms";
+import { $Enums } from "@/generated/prisma";
 
-export function MenuBar() {
+export function MenuBar({role}: {role: $Enums.Role}) {
   const { activeTab, setActiveTab } = useReportTab();
 
   const renderMenuItem = (key: FormKey) => {
-    const isActive = activeTab === key;
+    const isActive = activeTab === key
     return (
       <MenubarItem
         key={key}
@@ -73,7 +74,7 @@ export function MenuBar() {
         </MenubarContent>
       </MenubarMenu>
 
-      <MenubarMenu>
+      <MenubarMenu >
         <MenubarTrigger className="cursor-pointer text-base  hover:bg-cinza-maisescuro aria-expanded:bg-cinza-maisescuro  p-2">
           Finalização
         </MenubarTrigger>
@@ -84,6 +85,15 @@ export function MenuBar() {
           {renderMenuItem("encerramento")}
         </MenubarContent>
       </MenubarMenu>
+      {role === 'ADMIN' && (<MenubarMenu >
+        <MenubarTrigger className="cursor-pointer text-base  hover:bg-cinza-maisescuro aria-expanded:bg-cinza-maisescuro text-orange-500 p-2">
+          Administrador
+        </MenubarTrigger>
+        <MenubarContent className="bg-cinza-escuro  text-white ring-1 ring-gray-500/70">
+          {renderMenuItem("gerenciar-usuarios")}
+          {renderMenuItem("auditoria")}
+        </MenubarContent>
+      </MenubarMenu>)}
     </Menubar>
   );
 }

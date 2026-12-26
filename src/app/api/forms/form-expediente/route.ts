@@ -107,7 +107,7 @@ const dataSchema = zod.strictObject({
   ferias_ate: zod.string().max(15).nullable(),
   retorno_ferias: zod.string().max(100).nullable(),
   pessoa_atestado: zod.string().max(100).nullable(),
-  atestado_dias: zod.coerce.number().int().max(32).nullable(),
+  atestado_dias: zod.coerce.number().int().min(0).max(32).nullable(),
   retorno_atestado: zod.string().max(100).nullable(),
   observacoes: zod.string().max(1000).nullable(),
   pessoas_expediente: servidores

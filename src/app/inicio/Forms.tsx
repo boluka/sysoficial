@@ -35,7 +35,7 @@ import FormInclusaoRetorno from "../components/forms/FormInclusaoRetorno";
 import FormDadosFinais from "../components/forms/FormDadosFinais";
 import FormAssinatura from "../components/forms/FormAssinatura";
 import FormEncerramento from "../components/forms/FormEncerramento";
-import FormTrocas from "@/app/components/forms/FormTrocas"
+import FormTrocas from "@/app/components/forms/FormTrocas";
 // Dialogs, Hooks, Services e Tipos
 import DialogInfo, { dialogMsg } from "../components/dialog/DialogInfo";
 import DialogDate from "../components/dialog/DialogDate";
@@ -45,17 +45,19 @@ import { fetchHorarios, fetchPerson } from "./clientServices";
 import { useFetchData } from "@/hooks/useFetchData";
 import { useSaveData } from "@/hooks/useSaveData";
 import { SucessAuth } from "../types/auth";
-import { Hours, Person } from "@/generated/prisma";
+import { $Enums, Hours, Person } from "@/generated/prisma";
 import { useReportTab } from "@/hooks/useReportTab";
 import FormHe from "../components/forms/FormHe";
 import DialogGeneratePDF from "../components/dialog/DialogGeneratePDF";
 
 interface FormConfigItem {
+  isAdmin?: boolean,
   label: string;
   api: string;
   component: ElementType;
   usesCacheProp?: boolean;
 }
+
 
 export const FORMS_CONFIG: Record<string, FormConfigItem> = {
   recebimento: {
@@ -155,6 +157,18 @@ export const FORMS_CONFIG: Record<string, FormConfigItem> = {
     api: "/api/forms/form-encerramento",
     component: FormEncerramento,
   },
+  "gerenciar-usuarios": {
+    isAdmin: true, 
+    label: "Gerenciar Usuários",
+    api: "",
+    component: FormEncerramento,
+  },
+  auditoria: {
+    isAdmin: true,
+    label: "Auditoria",
+    api: "",
+    component: FormEncerramento,
+  },
 };
 
 type FormKey = keyof typeof FORMS_CONFIG;
@@ -166,13 +180,16 @@ const formatarDataBr = (data: Date): string => {
 
 export default function Initial({
   initialNickname,
-  datas
+  datas,
+  role,
 }: {
-  initialNickname: string,
-  datas: {data:string, id:string}[] | null
+  initialNickname: string;
+  datas: { data: string; id: string }[] | null;
+  role: $Enums.Role;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [isAbaAdmin, setAbaAdmin] = useState(false);
 
   // Refs de controle
   const dialogInfo = useRef<HTMLDialogElement>(null);
@@ -197,7 +214,6 @@ export default function Initial({
   // Dados carregados da API
   const [person, setPerson] = useState<Person[]>([]);
   const [hours, setHours] = useState<Hours[]>([]);
-  const [nickname, setNickname] = useState("");
 
   // 2. Estado único para todos os caches (substitui 18 useStates)
   const [caches, setCaches] = useState<Record<string, SucessAuth | null>>({});
@@ -232,7 +248,9 @@ export default function Initial({
   // Busca dados ao mudar a data ou a aba ativa
   useEffect(() => {
     if (!dateCalendar) return;
-
+    if(FORMS_CONFIG[activeKey].isAdmin){
+      return;
+    }
     const activeItemAdapter = {
       aba: currentConfig.label,
       API: currentConfig.api,
@@ -317,7 +335,7 @@ export default function Initial({
   return (
     <main className="flex flex-col bg-linear-to-b from-cinza-maisescuro  to-cinza-escuro min-h-screen w-full ">
       <nav className="flex justify-between items-center bg-cinza-escuro p-2 gap-4">
-        <MenuBar></MenuBar>
+        <MenuBar role={role}></MenuBar>
         <div className="flex gap-5 items-center text-amarelo-claro shrink-0 mr-1">
           <p>Bem-vindo {initialNickname} !</p>
           <div
@@ -331,8 +349,12 @@ export default function Initial({
           </div>
         </div>
       </nav>
-
-      <div className="flex flex-col flex-1 items-center justify-center max-2xl:my-10">
+      {FORMS_CONFIG[activeKey].isAdmin && (
+        <div className="flex flex-1 justify-center items-center">
+          <p className="text-white">Este setor é somente para admins</p>
+        </div>
+      )}
+      {!FORMS_CONFIG[activeKey].isAdmin && (<div className="flex flex-col flex-1 items-center justify-center max-2xl:my-10">
         {dateCalendar && (
           <div className="text-center text-sm text-gray-300 px-2 py-1 pointer-events-none bg-cinza-maisescuro ring-1 ring-gray-500/70 my-1 rounded-[5px]">
             <p>{`Data: ${formatarDataBr(dateCalendar)}`} </p>
@@ -387,7 +409,7 @@ export default function Initial({
         >
           <Calendar className="p-3 w-16 h-16 fixed right-5 bottom-45 rounded-lg text-cinza-escuro bg-amarelo-claro hover:bg-cinza-maisescuro hover:text-amarelo-claro cursor-pointer hover:w-17 hover:h-17 transition-all" />
         </button>
-      </div>
+      </div>)}
       <DialogDate
         showCalendar={showCalendar}
         setShowCalendar={setShowCalendar}
@@ -401,8 +423,12 @@ export default function Initial({
         show={showDialogAnimation}
       />
       <DialogSave ref={dialogSave} />
-  
-      <DialogGeneratePDF ref={pdfDialogRef} datas={datas} update={[updateReport, setUpdateReport]}/>
+
+      <DialogGeneratePDF
+        ref={pdfDialogRef}
+        datas={datas}
+        update={[updateReport, setUpdateReport]}
+      />
     </main>
   );
 }

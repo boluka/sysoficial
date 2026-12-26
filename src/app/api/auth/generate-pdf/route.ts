@@ -1,16 +1,21 @@
 import { prisma } from "@/app/api/prisma-adapter";
 import { SucessAuth } from "@/app/types/auth";
 import { NextResponse } from "next/server";
+import zod from "zod"
+
+const schemaGet = zod.strictObject({
+  date: zod.iso.date()
+})
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const data = searchParams.get("date");
+  const parseBody = schemaGet.safeParse({date: searchParams.get("date")})
 
-  if (!data) {
+  if (!parseBody.success) {
     return NextResponse.json(
       {
         sucess: false,
-        error: "A data é obrigatória para a busca",
+        error: "Data inexistente ou inválida",
       },
       { status: 400 },
     );
@@ -18,7 +23,7 @@ export async function GET(request: Request) {
   try {
     const payload = await prisma.relatorioDoDia.findUnique({
       where: {
-        data,
+        data: parseBody.data.date
       },
       include: {
         formArmamento: true,
