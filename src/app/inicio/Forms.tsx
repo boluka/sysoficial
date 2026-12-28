@@ -45,10 +45,11 @@ import { fetchHorarios, fetchPerson } from "./clientServices";
 import { useFetchData } from "@/hooks/useFetchData";
 import { useSaveData } from "@/hooks/useSaveData";
 import { SucessAuth } from "../types/auth";
-import { $Enums, Hours, Person } from "@/generated/prisma";
+import { $Enums, Hours, Person, Usuario } from "@/generated/prisma";
 import { useReportTab } from "@/hooks/useReportTab";
 import FormHe from "../components/forms/FormHe";
 import DialogGeneratePDF from "../components/dialog/DialogGeneratePDF";
+import ManagerUser from "../components/admins/ManagerUser";
 
 interface FormConfigItem {
   isAdmin?: boolean,
@@ -161,7 +162,7 @@ export const FORMS_CONFIG: Record<string, FormConfigItem> = {
     isAdmin: true, 
     label: "Gerenciar Usuários",
     api: "",
-    component: FormEncerramento,
+    component: ManagerUser,
   },
   auditoria: {
     isAdmin: true,
@@ -182,10 +183,12 @@ export default function Initial({
   initialNickname,
   datas,
   role,
+  users
 }: {
   initialNickname: string;
   datas: { data: string; id: string }[] | null;
   role: $Enums.Role;
+  users: Usuario[]
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -351,7 +354,7 @@ export default function Initial({
       </nav>
       {FORMS_CONFIG[activeKey].isAdmin && (
         <div className="flex flex-1 justify-center items-center">
-          <p className="text-white">Este setor é somente para admins</p>
+          <ActiveFormComponent users={users}></ActiveFormComponent>
         </div>
       )}
       {!FORMS_CONFIG[activeKey].isAdmin && (<div className="flex flex-col flex-1 items-center justify-center max-2xl:my-10">

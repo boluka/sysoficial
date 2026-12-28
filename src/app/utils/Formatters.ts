@@ -12,6 +12,11 @@ export const converterDataBrLongo = (date: string, dias?: number) => {
     year: "numeric",
   });
 };
+
+export const converterDateTimeBr = (date: Date) => {
+  return date.toLocaleString("pt-BR");
+}
+
 export const converterDataISO = (data: string) => {
   return data.split("/").reverse().join("-");
 };

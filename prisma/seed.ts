@@ -21,6 +21,8 @@ async function main() {
       user: "admin",
       password: passHash,
       role: "ADMIN",
+      enrollment: "0",
+      status: "ATIVO"
     },
   });
   console.log(`${admin.user}`);

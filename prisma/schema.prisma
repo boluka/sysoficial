@@ -12,10 +12,15 @@ model Usuario {
   name         String?
   user         String    @unique
   password     String
-  phone        String?
-  email        String?
+  enrollment   String
+  status       Status 
   role         Role      @default(USER)
-  dateCreation DateTime? @default(now())
+  dateCreation DateTime @default(now())
+}
+
+enum Status {
+  ATIVO 
+  INATIVO
 }
 
 model RelatorioDoDia {

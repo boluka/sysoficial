@@ -24,7 +24,6 @@ export async function getDatesAction(mes: number, ano: number) {
     return arr.map((e) => {
       return {data: new Date(e.data).toLocaleDateString('pt-BR', {timeZone: 'UTC'}), id:e.id}
     })
-    
   } catch (error) {
     console.log(error);
     return null;
