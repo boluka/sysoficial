@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
 import Forms from "./Forms";
 import { getDatesAction } from "../actions/getDates.actions";
-import checkAdmin from "../actions/checkAdmin.action";
+import checkAdminAction from "../actions/checkAdmin.action";
 import { $Enums, Usuario } from "@/generated/prisma";
 import { prisma } from "../api/prisma-adapter";
 
@@ -31,7 +31,7 @@ export default async function RelatorioPage() {
       nickname = payload.name as string;
       
       if (payload.role === "ADMIN" && payload.id) {
-        const checkAdminReturn = await checkAdmin(payload.id as number);
+        const checkAdminReturn = await checkAdminAction(payload.id as number);
         if(checkAdminReturn && checkAdminReturn.role == $Enums.Role.ADMIN){
           typeUser = $Enums.Role.ADMIN
           users = await getUsers()

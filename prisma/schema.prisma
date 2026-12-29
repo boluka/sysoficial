@@ -12,7 +12,7 @@ model Usuario {
   name         String?
   user         String    @unique
   password     String
-  enrollment   String
+  enrollment   String?
   status       Status 
   role         Role      @default(USER)
   dateCreation DateTime @default(now())
