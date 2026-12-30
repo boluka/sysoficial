@@ -7,6 +7,7 @@ import { usuarioSchemaServer } from "../schemas/Usuario";
 import { postRegisterUser } from "../utils/RateLimiter";
 import { hash } from "bcrypt-ts";
 import { prisma } from "../api/prisma-adapter";
+import { revalidatePath } from "next/cache";
 
 export async function createUserAction(dados: unknown) {
   try {
@@ -69,6 +70,7 @@ export async function createUserAction(dados: unknown) {
         status: "ATIVO",
       },
     });
+    revalidatePath("/inicio")
     return { success: true, message: "Usuário criado com sucesso!" };
   } catch (error) {
     console.error("Erro em createUserAction:", error);

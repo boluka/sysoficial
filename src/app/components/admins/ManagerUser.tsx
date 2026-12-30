@@ -15,8 +15,9 @@ import { UsuarioFormData, usuarioSchemaForm } from "@/app/schemas/Usuario";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleX, Loader2 } from "lucide-react";
-import { startTransition, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { createUserAction } from "@/app/actions/createUser.actions";
+import { AlertDialogDelete } from "../shadcn/alert/AlertDialog";
 
 const inputCheck = (checked: boolean) => {
   return (
@@ -29,12 +30,15 @@ const inputCheck = (checked: boolean) => {
 };
 
 export default function ManagerUser({ users }: { users: Usuario[] }) {
+  const [userToDelete, setUserToDelete] = useState<Usuario | null>(null);
+
   const [closeCard, setCloseCard] = useState(true);
   const [isPending, startTransition] = useTransition();
-  const [messageError, setMessageError] = useState("")
+  const [messageError, setMessageError] = useState("");
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<UsuarioFormData>({
     resolver: zodResolver(usuarioSchemaForm),
@@ -42,17 +46,19 @@ export default function ManagerUser({ users }: { users: Usuario[] }) {
   const listaErros = Object.values(errors);
 
   const onSubmit = (dados: UsuarioFormData) => {
-    const {confirmPass, ...data} = dados
+    const { confirmPass, ...data } = dados;
 
-    startTransition(async() => {
-      const response = await createUserAction(data)
-      if(response.error){
-         setMessageError(response.error)
+    startTransition(async () => {
+      const response = await createUserAction(data);
+      if (response.error) {
+        setMessageError(response.error);
         setTimeout(() => {
-         setMessageError("")
+          setMessageError("");
         }, 3000);
+        return;
       }
-    })
+      reset();
+    });
   };
 
   const minimoLinhas = 15;
@@ -91,13 +97,13 @@ export default function ManagerUser({ users }: { users: Usuario[] }) {
               {users.map((e, i) => {
                 return (
                   <TableRow
-                    className={`text-white ${e.user.trim() === "admin" && "pointer-events-none"} ${i % 2 == 0 && "bg-cinza-escuro"}`}
+                    className={`text-white hover:bg-gray-700 ${e.user.trim() === "admin" && "pointer-events-none"} ${i % 2 == 0 && "bg-cinza-escuro"}`}
                     key={i}
                   >
                     <TableCell>{e.id}</TableCell>
                     <TableCell>{e.user}</TableCell>
                     <TableCell>{e.name}</TableCell>
-                    <TableCell>{e.enrollment}</TableCell>
+                    <TableCell>{e.enrollment || "-"}</TableCell>
                     <TableCell>{converterDateTimeBr(e.dateCreation)}</TableCell>
                     <TableCell>
                       {e.role === "ADMIN"
@@ -109,6 +115,16 @@ export default function ManagerUser({ users }: { users: Usuario[] }) {
                         ? inputCheck(true)
                         : inputCheck(false)}
                     </TableCell>
+                    {e.user !== "admin" ? (
+                      <TableCell>
+                        <button className="text-red-500 hover:text-red-700 cursor-pointer"
+                        onClick={() => {setUserToDelete(e)}}>
+                          <CircleX width={20} />
+                        </button>
+                      </TableCell>
+                    ) : (
+                      <TableCell>&nbsp;</TableCell>
+                    )}
                   </TableRow>
                 );
               })}
@@ -119,6 +135,7 @@ export default function ManagerUser({ users }: { users: Usuario[] }) {
                 >
                   {/* &nbsp; garante que a célula mantenha a mesma altura de uma linha com texto */}
                   <TableCell className="">&nbsp;</TableCell>
+                  <TableCell>&nbsp;</TableCell>
                   <TableCell>&nbsp;</TableCell>
                   <TableCell>&nbsp;</TableCell>
                   <TableCell>&nbsp;</TableCell>
@@ -199,8 +216,7 @@ export default function ManagerUser({ users }: { users: Usuario[] }) {
               <label htmlFor="" className="text-white">
                 Administrador:
               </label>
-              <InputCheckBoxForm 
-              {...register("administrador")}/>
+              <InputCheckBoxForm {...register("administrador")} />
             </div>
             <label htmlFor="" className="text-white">
               Matrícula:
@@ -213,30 +229,33 @@ export default function ManagerUser({ users }: { users: Usuario[] }) {
           </div>
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-4">
-              <button className="bg-amarelo-claro py-1 px-4 rounded-[5px] text-sm text-black font-bold cursor-pointer hover:bg-cinza-maisescuro hover:text-amarelo-claro flex-1" disabled={isPending}>
-                {isPending ? 'Criando Usuário...' : 'Salvar'}
+              <button
+                className="bg-amarelo-claro py-1 px-4 rounded-[5px] text-sm text-black font-bold cursor-pointer hover:bg-cinza-maisescuro hover:text-amarelo-claro flex-1"
+                disabled={isPending}
+              >
+                {isPending ? "Criando Usuário..." : "Salvar"}
               </button>
               {isPending && <Loader2 className="text-white animate-spin h-7" />}
             </div>
-            {listaErros.length > 0  && (
+            {listaErros.length > 0 && (
               <span className="text-white p-1 bg-red-900/50 border border-red-500/50 text-center rounded-[5px] transition-all duration-200 ease-in-out">
                 {listaErros[0].message}
               </span>
             )}
-            {
-              messageError.length > 0 && (
+            {messageError.length > 0 && (
               <span className="text-white p-1 bg-red-900/50 border border-red-500/50 text-center rounded-[5px] transition-all duration-200 ease-in-out">
                 {messageError}
               </span>
-            )
-            }
+            )}
           </div>
         </form>
-
-        {/* <div className="flex items-center">
-            <SquareUser strokeWidth="0.6" size={170} className=" text-amarelo-claro"/>
-          </div> */}
       </section>
+      <AlertDialogDelete
+        open={userToDelete}
+        onOpenChange={(open: any) => !open && setUserToDelete(null)}
+        useTrasition={[isPending, startTransition]}
+        useState={[userToDelete, setUserToDelete]}
+      />
     </div>
   );
 }

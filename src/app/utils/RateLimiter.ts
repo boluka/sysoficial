@@ -4,7 +4,8 @@ const globalForRateLimit = global as unknown as {
   loginLimiter: RateLimiterMemory;
   postLimiter: RateLimiterMemory;
   getLimiter: RateLimiterMemory;
-  postRegisterUser: RateLimiterMemory
+  postRegisterUser: RateLimiterMemory;
+  deleteUser: RateLimiterMemory;
 };
 
 
@@ -26,6 +27,11 @@ new RateLimiterMemory({
   points: 3,
   duration: 60
 })
+export const deleteUser = globalForRateLimit.deleteUser ||
+new RateLimiterMemory({
+  points: 5,
+  duration: 60
+})
 
 export const getLimiter = globalForRateLimit.getLimiter ||
   new RateLimiterMemory({
@@ -38,4 +44,5 @@ if (process.env.NODE_ENV !== "production") {
   globalForRateLimit.getLimiter = getLimiter;
   globalForRateLimit.postLimiter = postLimiter;
   globalForRateLimit.postRegisterUser = postRegisterUser;
+  globalForRateLimit.deleteUser = deleteUser;
 }
